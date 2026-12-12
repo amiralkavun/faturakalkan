@@ -4,7 +4,7 @@ from __future__ import annotations
 import csv
 import io
 from dataclasses import dataclass, field
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 
 from sqlalchemy import or_
@@ -206,3 +206,196 @@ def csv_safe(value) -> str:
 
 def money_text(value: Decimal) -> str:
     return f"{Decimal(value):.2f}".replace(".", ",")
+
+
+# ---------------------------------------------------------------- Panel ve analiz
+
+from collections import defaultdict  # noqa: E402
+
+from sqlalchemy import func  # noqa: E402
+
+from .models import Alert  # noqa: E402
+
+TR_MONTHS = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"]
+UPCOMING_DAYS = 14
+
+
+def month_start(year: int, month: int) -> datetime:
+    return datetime(year, month, 1)
+
+
+def add_months(year: int, month: int, delta: int) -> tuple[int, int]:
+    index = year * 12 + (month - 1) + delta
+    return index // 12, index % 12 + 1
+
+
+def month_bounds(year: int, month: int) -> tuple[datetime, datetime]:
+    ny, nm = add_months(year, month, 1)
+    return month_start(year, month), month_start(ny, nm)
+
+
+def last_n_months(n: int, today: date | None = None) -> list[tuple[int, int]]:
+    today = today or date.today()
+    return [add_months(today.year, today.month, -i) for i in range(n - 1, -1, -1)]
+
+
+def month_label(year: int, month: int) -> str:
+    return f"{TR_MONTHS[month - 1]} {year}"
+
+
+def _to_decimal(value) -> Decimal:
+    return Decimal(str(value or 0)).quantize(Decimal("0.01"))
+
+
+def totals_between(user_id: int, start: datetime, end: datetime) -> dict[str, Decimal]:
+    rows = (db.session.query(Transaction.type, func.sum(Transaction.amount))
+            .filter(Transaction.user_id == user_id, Transaction.occurred_at >= start, Transaction.occurred_at < end)
+            .group_by(Transaction.type).all())
+    totals = {"income": Decimal("0.00"), "expense": Decimal("0.00")}
+    for kind, amount in rows:
+        totals[kind] = _to_decimal(amount)
+    totals["net"] = totals["income"] - totals["expense"]
+    return totals
+
+
+def monthly_series(user_id: int, months: int = 12) -> list[dict]:
+    series = []
+    for year, month in last_n_months(months):
+        start, end = month_bounds(year, month)
+        totals = totals_between(user_id, start, end)
+        rate = (totals["net"] / totals["income"] * 100) if totals["income"] else None
+        series.append({"label": month_label(year, month), "key": f"{year:04d}-{month:02d}", **totals,
+                       "savings_rate": rate})
+    return series
+
+
+def category_totals(user_id: int, start: datetime, end: datetime, kind: str = "expense") -> dict[str, Decimal]:
+    rows = (db.session.query(Category.name, func.sum(Transaction.amount))
+            .join(Category, Category.id == Transaction.category_id)
+            .filter(Transaction.user_id == user_id, Transaction.type == kind,
+                    Transaction.occurred_at >= start, Transaction.occurred_at < end)
+            .group_by(Category.name).all())
+    return {name: _to_decimal(amount) for name, amount in sorted(rows, key=lambda r: -(r[1] or 0))}
+
+
+def dashboard_data(user_id: int) -> dict:
+    refresh_overdue(user_id)
+    today = date.today()
+    start, end = month_bounds(today.year, today.month)
+    series = monthly_series(user_id)
+    categories = category_totals(user_id, start, end)
+    upcoming = (Invoice.query.filter(Invoice.user_id == user_id, Invoice.status == "unpaid",
+                                     Invoice.due_date <= today + timedelta(days=UPCOMING_DAYS))
+                .order_by(Invoice.due_date).all())
+    overdue = (Invoice.query.filter_by(user_id=user_id, status="overdue").order_by(Invoice.due_date).all())
+    alerts = (Alert.query.filter_by(user_id=user_id, status="open")
+              .order_by(Alert.created_at.desc()).limit(5).all())
+    return {
+        "month": totals_between(user_id, start, end),
+        "month_label": month_label(today.year, today.month),
+        "upcoming": upcoming,
+        "overdue": overdue,
+        "alerts": alerts,
+        "open_alert_count": Alert.query.filter_by(user_id=user_id, status="open").count(),
+        "chart_monthly": {
+            "labels": [m["label"] for m in series],
+            "datasets": [
+                {"label": "Gelir", "data": [float(m["income"]) for m in series], "color": "#2a9d8f"},
+                {"label": "Gider", "data": [float(m["expense"]) for m in series], "color": "#c0392b"},
+            ],
+        },
+        "chart_categories": {
+            "labels": list(categories.keys()),
+            "datasets": [{"label": "Gider", "data": [float(v) for v in categories.values()]}],
+        },
+    }
+
+
+def analysis_data(user_id: int) -> dict:
+    today = date.today()
+    series = monthly_series(user_id)
+    this_start, this_end = month_bounds(today.year, today.month)
+    py, pm = add_months(today.year, today.month, -1)
+    prev_start, prev_end = month_bounds(py, pm)
+    three_y, three_m = add_months(today.year, today.month, -3)
+    this_month = category_totals(user_id, this_start, this_end)
+    prev_month = category_totals(user_id, prev_start, prev_end)
+    three_months = category_totals(user_id, month_start(three_y, three_m), this_start)
+    names = sorted(set(this_month) | set(prev_month) | set(three_months),
+                   key=lambda n: -(this_month.get(n, 0) + prev_month.get(n, 0)))
+    comparison = []
+    for name in names:
+        current, previous = this_month.get(name, Decimal(0)), prev_month.get(name, Decimal(0))
+        change = ((current - previous) / previous * 100) if previous else None
+        comparison.append({"name": name, "current": current, "previous": previous,
+                           "avg3": (three_months.get(name, Decimal(0)) / 3).quantize(Decimal("0.01")),
+                           "change": change})
+
+    year_ago = month_start(*add_months(today.year, today.month, -11))
+    merchants = (db.session.query(Transaction.merchant, func.sum(Transaction.amount), func.count(Transaction.id))
+                 .filter(Transaction.user_id == user_id, Transaction.type == "expense",
+                         Transaction.merchant.isnot(None), Transaction.occurred_at >= year_ago)
+                 .group_by(Transaction.merchant).order_by(func.sum(Transaction.amount).desc()).limit(10).all())
+
+    invoice_years: dict[str, dict[int, Decimal]] = defaultdict(lambda: defaultdict(lambda: Decimal("0.00")))
+    years = [today.year - 1, today.year]
+    for inv in Invoice.query.filter(Invoice.user_id == user_id, Invoice.period >= f"{years[0]}-01").all():
+        year = int(inv.period[:4])
+        if year in years:
+            invoice_years[inv.invoice_type][year] += Decimal(inv.amount)
+    from .config import INVOICE_TYPES
+    invoice_rows = [{"type": INVOICE_TYPES[t], **{str(y): invoice_years[t][y] for y in years}}
+                    for t in INVOICE_TYPES if t in invoice_years]
+    return {
+        "series": series,
+        "comparison": comparison,
+        "this_label": month_label(today.year, today.month),
+        "prev_label": month_label(py, pm),
+        "merchants": [{"name": m, "total": _to_decimal(t), "count": c} for m, t, c in merchants],
+        "invoice_rows": invoice_rows,
+        "years": [str(y) for y in years],
+        "chart_comparison": {
+            "labels": [c["name"] for c in comparison],
+            "datasets": [
+                {"label": month_label(py, pm), "data": [float(c["previous"]) for c in comparison], "color": "#6c757d"},
+                {"label": month_label(today.year, today.month), "data": [float(c["current"]) for c in comparison],
+                 "color": "#12355b"},
+            ],
+        },
+        "chart_invoices": {
+            "labels": [r["type"] for r in invoice_rows],
+            "datasets": [{"label": y, "data": [float(r[y]) for r in invoice_rows]} for y in [str(y) for y in years]],
+        },
+    }
+
+
+# ---------------------------------------------------------------- Rapor (CSV dışa aktarma)
+
+def export_transactions_csv(user_id: int, year: int, month: int) -> str:
+    start, end = month_bounds(year, month)
+    rows = (Transaction.query.filter(Transaction.user_id == user_id, Transaction.occurred_at >= start,
+                                     Transaction.occurred_at < end)
+            .order_by(Transaction.occurred_at).all())
+    buffer = io.StringIO()
+    writer = csv.writer(buffer, delimiter=";")
+    writer.writerow(["tarih", "tur", "kategori", "tutar", "aciklama", "isyeri", "kanal", "sehir", "risk_skoru",
+                     "supheli"])
+    for t in rows:
+        writer.writerow([t.occurred_at.strftime("%Y-%m-%d %H:%M"), "gelir" if t.type == "income" else "gider",
+                         csv_safe(t.category.name), money_text(t.amount), csv_safe(t.description),
+                         csv_safe(t.merchant), t.channel, csv_safe(t.city),
+                         f"{t.risk_score:.2f}" if t.risk_score is not None else "", "evet" if t.is_flagged else ""])
+    return "﻿" + buffer.getvalue()  # BOM: Excel Türkçe karakterleri doğru göstersin
+
+
+def export_invoices_csv(user_id: int, year: int, month: int) -> str:
+    rows = (Invoice.query.filter_by(user_id=user_id, period=f"{year:04d}-{month:02d}")
+            .order_by(Invoice.due_date).all())
+    buffer = io.StringIO()
+    writer = csv.writer(buffer, delimiter=";")
+    writer.writerow(["donem", "tur", "saglayici", "tutar", "duzenlenme", "son_odeme", "durum", "odeme_tarihi"])
+    for inv in rows:
+        writer.writerow([inv.period, inv.invoice_type, csv_safe(inv.provider), money_text(inv.amount),
+                         inv.issue_date.isoformat(), inv.due_date.isoformat(), inv.status,
+                         inv.paid_at.strftime("%Y-%m-%d %H:%M") if inv.paid_at else ""])
+    return "﻿" + buffer.getvalue()
