@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% from "_macros.html" import post_button, severity_badge %}
+{% block title %}Güvenlik izleme{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Güvenlik izleme</h1>
+<div class="row g-3 mb-3">
+  <div class="col-md-3"><div class="card"><div class="card-body"><div class="text-muted small">Son 24 saatte deneme</div><div class="stat-value">{{ stats.total }}</div></div></div></div>
+  <div class="col-md-3"><div class="card"><div class="card-body"><div class="text-muted small">Başarısız deneme</div><div class="stat-value text-danger">{{ stats.failed }}</div></div></div></div>
+  <div class="col-md-3"><div class="card"><div class="card-body"><div class="text-muted small">Engelli IP</div><div class="stat-value">{{ blocked|length }}</div></div></div></div>
+  <div class="col-md-3"><div class="card"><div class="card-body"><div class="text-muted small">Kilitli hesap</div><div class="stat-value">{{ locked|length }}</div></div></div></div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="h5">Engellenen IP adresleri</h2>
+      <table class="table table-sm mb-0">
+        <thead><tr><th>IP</th><th>Bitiş</th><th>Neden</th><th></th></tr></thead>
+        <tbody>
+        {% for b in blocked %}
+          <tr><td class="mono">{{ b.ip_address }}</td><td>{{ b.blocked_until|dt }}</td><td class="small">{{ b.reason }}</td>
+              <td>{{ post_button(url_for('admin.unblock_ip', ip=b.ip_address), 'Engeli kaldır', 'btn btn-sm btn-outline-success') }}</td></tr>
+        {% else %}<tr><td colspan="4" class="text-muted">Engelli IP yok.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div></div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="h5">Kilitli / devre dışı hesaplar</h2>
+      <table class="table table-sm mb-0">
+        <thead><tr><th>Kullanıcı</th><th>Durum</th><th></th></tr></thead>
+        <tbody>
+        {% for u in locked %}
+          <tr><td>{{ u.username }}</td>
+              <td>{% if not u.is_active %}Devre dışı{% else %}Kilitli: {{ u.locked_until|dt }}'e kadar{% endif %}</td>
+              <td>{{ post_button(url_for('admin.unlock_user', user_id=u.id), 'Kilidi aç', 'btn btn-sm btn-outline-success') }}</td></tr>
+        {% else %}<tr><td colspan="3" class="text-muted">Kilitli hesap yok.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div></div>
+  </div>
+  <div class="col-12">
+    <div class="card"><div class="card-body">
+      <h2 class="h5">Saldırı uyarıları</h2>
+      <table class="table table-sm mb-0">
+        <thead><tr><th>Tarih</th><th>Ciddiyet</th><th>Başlık</th><th>Gerekçeler</th></tr></thead>
+        <tbody>
+        {% for a in attack_alerts %}
+          <tr><td class="text-nowrap">{{ a.created_at|dt }}</td><td>{{ severity_badge(a.severity) }}</td><td>{{ a.title }}</td>
+              <td class="small"><ul class="mb-0 ps-3">{% for r in a.reasons_data.get('rules', []) %}<li>{{ r }}</li>{% endfor %}</ul></td></tr>
+        {% else %}<tr><td colspan="4" class="text-muted">Uyarı yok.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div></div>
+  </div>
+  <div class="col-12">
+    <div class="card"><div class="card-body table-responsive">
+      <h2 class="h5">Son 24 saatteki giriş denemeleri</h2>
+      <table class="table table-sm mb-0">
+        <thead><tr><th>Tarih</th><th>Denenen kullanıcı adı</th><th>IP</th><th>Sonuç</th><th>Neden</th></tr></thead>
+        <tbody>
+        {% for a in attempts %}
+          <tr><td class="text-nowrap">{{ a.created_at|dt }}</td><td>{{ a.username_tried }}</td><td class="mono">{{ a.ip_address }}</td>
+              <td>{% if a.success %}<span class="badge text-bg-success">Başarılı</span>{% else %}<span class="badge text-bg-danger">Başarısız</span>{% endif %}</td>
+              <td class="small">{{ a.failure_reason or '' }}</td></tr>
+        {% else %}<tr><td colspan="5" class="text-muted">Deneme yok.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

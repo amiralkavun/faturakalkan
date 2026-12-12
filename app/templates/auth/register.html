@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}Kayıt{% endblock %}
+{% block content %}
+<div class="card auth-card">
+  <div class="card-body p-4">
+    <h1 class="h4 mb-3">Kayıt ol</h1>
+    <form method="post" novalidate>
+      {{ form.csrf_token }}
+      {{ field(form.username) }}
+      {{ field(form.email) }}
+      {{ field(form.password) }}
+      <p class="form-text mt-n2 mb-3">{{ PASSWORD_RULES_TEXT }}</p>
+      {{ field(form.confirm) }}
+      {{ form.submit(class="btn btn-primary w-100") }}
+    </form>
+    <p class="mt-3 mb-0 small text-center">Zaten hesabınız var mı? <a href="{{ url_for('auth.login') }}">Giriş yapın</a></p>
+  </div>
+</div>
+{% endblock %}

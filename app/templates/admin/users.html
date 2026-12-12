@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "_macros.html" import post_button %}
+{% block title %}Kullanıcılar{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Kullanıcılar</h1>
+<div class="card"><div class="card-body table-responsive">
+<table class="table table-sm align-middle mb-0">
+  <thead><tr><th>#</th><th>Kullanıcı</th><th>E-posta</th><th>Rol</th><th>2FA</th><th>Durum</th><th>Son giriş</th><th>İşlemler</th></tr></thead>
+  <tbody>
+  {% for u in users %}
+    <tr>
+      <td>{{ u.id }}</td>
+      <td>{{ u.username }}</td>
+      <td class="small">{{ u.email }}</td>
+      <td>
+        {% if u.id == current_user.id %}
+          <span class="badge text-bg-dark">{{ u.role }}</span>
+        {% else %}
+        <form method="post" action="{{ url_for('admin.change_role', user_id=u.id) }}" class="d-flex gap-1">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <select name="role" class="form-select form-select-sm">
+            {% for r in roles %}<option value="{{ r }}" {% if r == u.role %}selected{% endif %}>{{ r }}</option>{% endfor %}
+          </select>
+          <button type="submit" class="btn btn-sm btn-outline-primary" data-confirm="{{ u.username }} kullanıcısının rolü değiştirilsin mi?">Kaydet</button>
+        </form>
+        {% endif %}
+      </td>
+      <td>{{ '✔' if u.totp_enabled else '–' }}</td>
+      <td>
+        {% if not u.is_active %}<span class="badge text-bg-danger">Devre dışı</span>
+        {% elif u.is_locked %}<span class="badge text-bg-warning">Kilitli ({{ u.locked_until|dt }})</span>
+        {% else %}<span class="badge text-bg-success">Aktif</span>{% endif %}
+      </td>
+      <td class="small">{{ u.last_login_at|dt }}<br><span class="text-muted">{{ u.last_login_ip or '' }}</span></td>
+      <td>
+        {% if u.id != current_user.id %}
+          {% if u.is_active and not u.is_locked %}
+            {{ post_button(url_for('admin.lock_user', user_id=u.id), 'Kilitle', 'btn btn-sm btn-outline-danger', u.username ~ ' hesabı kilitlensin mi?') }}
+          {% else %}
+            {{ post_button(url_for('admin.unlock_user', user_id=u.id), 'Kilidi aç', 'btn btn-sm btn-outline-success') }}
+          {% endif %}
+        {% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div></div>
+{% endblock %}
