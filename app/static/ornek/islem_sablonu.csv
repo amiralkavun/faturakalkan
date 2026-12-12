@@ -1,0 +1,7 @@
+tarih,tur,kategori,tutar,aciklama,isyeri,kanal,sehir
+2026-03-01 09:00,gelir,Maaş,32500.00,Mart maaşı,İşveren A.Ş.,transfer,İstanbul
+2026-03-02 18:45,gider,Market,845.30,Haftalık alışveriş,Mahalle Market,kart,İstanbul
+2026-03-03 13:10,gider,Restoran,320.00,Öğle yemeği,Lezzet Lokantası,kart,İstanbul
+2026-03-04 08:15,gider,Ulaşım,60.00,Toplu taşıma,Şehir Ulaşım Kart,kart,İstanbul
+2026-03-05 10:00,gider,Kira,15000.00,Mart kirası,Ev Sahibi,transfer,İstanbul
+2026-03-07 20:30,gider,Eğlence,250.00,Sinema,Film Salonu,online,İstanbul

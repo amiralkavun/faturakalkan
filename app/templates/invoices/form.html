@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}{{ 'Fatura düzenle' if invoice else 'Fatura ekle' }}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">{{ 'Fatura düzenle' if invoice else 'Fatura ekle' }}</h1>
+<div class="card"><div class="card-body">
+<form method="post" enctype="multipart/form-data" novalidate>
+  {{ form.csrf_token }}
+  <div class="row">
+    <div class="col-md-4">{{ field(form.invoice_type) }}</div>
+    <div class="col-md-4">{{ field(form.provider) }}</div>
+    <div class="col-md-4">{{ field(form.subscriber_no) }}</div>
+    <div class="col-md-3">{{ field(form.amount) }}</div>
+    <div class="col-md-3">{{ field(form.period) }}</div>
+    <div class="col-md-3">{{ field(form.issue_date) }}</div>
+    <div class="col-md-3">{{ field(form.due_date) }}</div>
+    <div class="col-12">{{ field(form.notes) }}</div>
+    <div class="col-12">
+      {{ field(form.attachment) }}
+      {% if invoice and invoice.attachment_path %}<p class="small text-muted mt-n2">Mevcut ek: {{ invoice.attachment_original_name }} (yeni dosya seçerseniz değiştirilir)</p>{% endif %}
+    </div>
+  </div>
+  <p class="small text-muted">🔒 Abone numarası ve ek dosya veritabanında/diskte şifreli saklanır.</p>
+  {{ form.submit(class="btn btn-primary") }}
+  <a href="{{ url_for('invoices.index') }}" class="btn btn-outline-secondary">Vazgeç</a>
+</form>
+</div></div>
+{% endblock %}

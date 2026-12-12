@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}{{ 'İşlem düzenle' if item else 'İşlem ekle' }}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">{{ 'İşlem düzenle' if item else 'İşlem ekle' }}</h1>
+<div class="card"><div class="card-body">
+<form method="post" novalidate>
+  {{ form.csrf_token }}
+  <div class="row">
+    <div class="col-md-3">{{ field(form.type) }}</div>
+    <div class="col-md-5">{{ field(form.category_id) }}</div>
+    <div class="col-md-4">{{ field(form.amount) }}</div>
+    <div class="col-md-4">{{ field(form.occurred_at) }}</div>
+    <div class="col-md-4">{{ field(form.channel) }}</div>
+    <div class="col-md-4">{{ field(form.city) }}</div>
+    <div class="col-md-6">{{ field(form.merchant) }}</div>
+    <div class="col-md-6">{{ field(form.description) }}</div>
+  </div>
+  {{ form.submit(class="btn btn-primary") }}
+  <a href="{{ url_for('transactions.index') }}" class="btn btn-outline-secondary">Vazgeç</a>
+</form>
+</div></div>
+{% endblock %}
