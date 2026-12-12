@@ -4,8 +4,8 @@
 - **GitHub'a push için oturum açma:** GitHub CLI (`gh`) kuruldu ancak hesap oturumu açılmadı. `amiralkavun` hesabıyla bir terminalde `gh auth login` komutunu çalıştırın (tarayıcıda onay gerekir). Ardından depo oluşturma ve push işlemi yapılabilir (bkz. "Sıradaki adım").
 
 ## Durum
-- **Şu anki adım:** Faz 7 — Cila, Rapor Materyalleri ve Dokümantasyon
-- **Sıradaki adım:** Proje tamamlanacak
+- **Şu anki adım:** Tüm fazlar (0–7) tamamlandı.
+- **Sıradaki adım:** Geliştirici `gh auth login` yaptıktan sonra GitHub'a depo oluşturup `main` dalını push etmek (yukarıdaki ⚠️ madde). Öğrenciler: `docs/RAPOR_MATERYALLERI.md` içindeki kaynakları tek tek doğrulamalı.
 
 ## Tamamlananlar
 - Ortam: Git 2.51, Python 3.14.3 (≥ 3.12 şartını sağlıyor), GitHub CLI (winget ile kuruldu).
@@ -16,6 +16,7 @@
 - **Faz 4:** Sentetik veri üreticisi (80 kullanıcı, 3 profil, 6 senaryo, zor negatifler), ortak özellik çıkarımı, kural motoru (R1–R7), LR/RF/IF eğitimi + 5-fold CV + GridSearch + validation üzerinde eşik seçimi, değerlendirme betiği ve tüm `reports/` çıktıları, uygulamaya entegrasyon (risk skoru, uyarı, gerekçe, en etkili özellikler), kalite eşiği testleri. Toplam 76 test.
 - **Faz 5:** Uyarı listesi/detayı (kurallar, model olasılığı, en etkili özellikler) ve "ben yaptım / bana ait değil" geri bildirimi, admin model sayfası (metrik tablosu, grafikler, canlı istatistik), demo verisi betiği (admin, demo, demo2). Toplam 82 test.
 - **Faz 6:** `scripts/saldiri_simulasyonu.py`: 9 güvenlik senaryosu + 6 dolandırıcılık senaryosu + 2 yanlış alarm ölçümü, CSRF açıkken gerçek HTTP istekleriyle. Sonuç: güvenlik 9/9, dolandırıcılık tespiti 281/300 (%93.7).
+- **Faz 7:** `baslat.bat` temiz bir klasörde (`.venv`, `instance/`, `models/` olmadan; yolunda boşluk ve `ü` bulunan klasörde) sıfırdan çalıştırıldı: paketler kuruldu, veri üretildi, model eğitildi (aynı metrikler: hibrit F1 0.8658, RF ROC-AUC 0.9919), demo veritabanı oluşturuldu, `/login` 200 döndü. Playwright ile 23 ekran görüntüsü (`docs/ekran_goruntuleri/`, `python -m scripts.ekran_goruntuleri`). `README.md`, `docs/mimari.md`, `docs/RAPOR_MATERYALLERI.md`, `docs/LEARNING.md` yazıldı. `run.py`'ye `--no-browser` / `FATURAKALKAN_NO_BROWSER` seçeneği eklendi.
 
 ## Kararlar
 | # | Karar | Gerekçe |
@@ -49,13 +50,22 @@
 | K28 | SQL injection payload'ları her biri farklı IP'den gönderilir. | Aynı IP'den gönderilirse 5. denemede IP engeli (G3) devreye girer ve sorgu katmanı test edilemezdi; bu durum raporda yorum olarak belirtildi. |
 | K29 | Simülasyondaki "kullanıcı adı numaralandırma (zamanlama)" senaryosu spesifikasyondaki tabloya ek olarak eklendi. Dolandırıcılık senaryolarında "geçti" ölçütü ≥ %70 tespit, yanlış alarmda ≤ %2. | G2'deki "sabit süreli cevap" şartını ölçmek için. Spesifikasyon dolandırıcılık için sadece "oran raporlanır" diyordu; ölçüt tabloyu okunur kılmak için seçildi. |
 | K30 | Sahte faturalar simülasyonda tek tek eklenip değerlendirildikten sonra silinir. | Art arda eklenen şişirilmiş faturalar sağlayıcı medyanını yükseltip sonraki denemeleri etkilemesin (her deneme bağımsız). |
+| K31 | Ekran görüntüleri geçici bir `instance` klasöründe, demo verisi + simüle saldırılarla (brute-force, spraying, elle bozulan denetim kaydı) oluşturulur. | Gerçek `instance/` verisini kirletmeden güvenlik ekranlarını dolu göstermek için. |
+| K32 | Rapor materyallerinde yalnızca var olduğundan emin olunan kaynaklar kullanıldı; sayfa/DOI'si kesin olmayan (PaySim) `[DOĞRULANMALI]` işaretli. Güncel istatistik uydurulmadı; öğrencilerin resmi kaynaklardan eklemesi önerildi. | Bölüm 13 kuralı. |
 | K4 | Kurulumun tamamlandığı `.venv/.kurulum_tamam` işaret dosyasıyla izlenir. | Paket yüklemesi yarıda kesilirse bir sonraki çalıştırmada tekrar denenir. |
 
 ## Engeller
 - Yok.
 
 ## Karşılaşılan hatalar ve çözümleri
-- Yok.
+- `email-validator` paketi gerekmesi → e-posta regex ile doğrulandı (K6).
+- SecLists'teki ilk denenen dosya adresi 404 → `xato-net-10-million-passwords-1000.txt` kullanıldı.
+- R6/R7 çok yanlış alarm üretti → tanımlar daraltıldı (K20).
+- Veri fazla kolaydı (F1 0,98) → zor negatifler ve sinsi senaryolar (K21).
+- Demo parolaları politika testine takıldı → değiştirildi (K24).
+- Testlerde kapanmamış SQLite bağlantısı uyarıları → her testten sonra motorlar `dispose` ediliyor.
+- pandas `dayofweek` kullanımdan kaldırma uyarısı → `day_of_week`.
+- Git Bash'ten `baslat.bat` çağrısı Unicode yolda başarısız → PowerShell/cmd üzerinden çalıştırıldı (betiğin kendisinde sorun yok).
 
 ## Ölçülen metrikler
 Kaynak: `reports/metrics.json` (test seti, %30, seed 42). Veri: 63398 gider işlemi (%2.66 dolandırıcılık), 3433 fatura.
