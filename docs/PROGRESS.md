@@ -4,8 +4,8 @@
 - **GitHub'a push için oturum açma:** GitHub CLI (`gh`) kuruldu ancak hesap oturumu açılmadı. `amiralkavun` hesabıyla bir terminalde `gh auth login` komutunu çalıştırın (tarayıcıda onay gerekir). Ardından depo oluşturma ve push işlemi yapılabilir (bkz. "Sıradaki adım").
 
 ## Durum
-- **Şu anki adım:** Faz 4 — Tespit Sistemi
-- **Sıradaki adım:** Faz 5 — Uyarılar ve Admin Paneli
+- **Şu anki adım:** Faz 5 — Uyarılar ve Admin Paneli
+- **Sıradaki adım:** Faz 6 — Saldırı Simülasyonu
 
 ## Tamamlananlar
 - Ortam: Git 2.51, Python 3.14.3 (≥ 3.12 şartını sağlıyor), GitHub CLI (winget ile kuruldu).
@@ -13,6 +13,7 @@
 - **Faz 1:** Argon2id + parola politikası (G1), hesap kilitleme (G2), IP engelleme (G3), TOTP 2FA + yeni konum uyarısı (G4), oturum güvenliği ve 30 dk zaman aşımı (G5), CSRF (G6), güvenlik başlıkları + CSP (G8, G12), hash zincirli denetim kaydı (G13), `admin_required` ve rol yönetimi (G9, G14). 30 test.
 - **Faz 2:** Category/Invoice/Transaction modelleri, fatura CRUD + ödendi → otomatik gider işlemi, gecikmiş durum, Fernet ile şifreli abone no (G11), uzantı + imza + boyut kontrollü şifreli ek yükleme (G10), işlem CRUD, CSV içe aktarma (örnek şablonla), IDOR/XSS/SQLi testleri. Toplam 52 test.
 - **Faz 3:** Panel (aylık gelir/gider/net, 12 aylık grafik, kategori pastası, yaklaşan/gecikmiş faturalar, açık uyarılar), analiz sayfası, aylık CSV dışa aktarma (formül enjeksiyonu korumalı). Toplam 57 test.
+- **Faz 4:** Sentetik veri üreticisi (80 kullanıcı, 3 profil, 6 senaryo, zor negatifler), ortak özellik çıkarımı, kural motoru (R1–R7), LR/RF/IF eğitimi + 5-fold CV + GridSearch + validation üzerinde eşik seçimi, değerlendirme betiği ve tüm `reports/` çıktıları, uygulamaya entegrasyon (risk skoru, uyarı, gerekçe, en etkili özellikler), kalite eşiği testleri. Toplam 76 test.
 
 ## Kararlar
 | # | Karar | Gerekçe |
@@ -33,6 +34,12 @@
 | K15 | `WTForms<3.4` sabitlendi. | 3.4'te SelectField tuple seçenekleri kaldırılacak (uyarı veriyor). |
 | K16 | Grafik verileri `<script type="application/json">` bloklarında `tojson` ile taşınır, `static/js/charts.js` çizer. | CSP `script-src 'self'` altında satır içi çalıştırılabilir script olmadan grafik çizmek için. JSON bloğu çalıştırılmaz. |
 | K17 | CSV dışa aktarmada `= + - @` ile başlayan hücrelerin başına `'` eklenir (CSV/formula injection). | Kullanıcı verisi (ör. işyeri adı) Excel'de formül olarak çalışmasın. |
+| K18 | Fatura ve işlemler için **ayrı** modeller eğitilir (ikisi de aynı `fraud_model.joblib` paketinde). | Özellik kümeleri tamamen farklı; tek modelde birleştirmek anlamsız olurdu. Kalite eşikleri işlem modeli için test edilir (ana model). |
+| K19 | Modeller yalnızca **gider** işlemlerini skorlar; gelir işlemleri ve fatura ödemesinden otomatik oluşan gider işlemleri skorlanmaz (fatura zaten ayrıca skorlanır). | Dolandırıcılık senaryolarının hepsi para çıkışıdır. |
+| K20 | Ek kural **R7**: yeni alıcıya, normalin ≥ 8 katı ve ≥ 5.000 TL havale. R6 tanımı: aynı türde ≥ 2 geçmiş faturası olan kullanıcıya hiç görülmemiş sağlayıcıdan fatura. | R1–R6 hesap ele geçirme transferini kapsamıyordu. R6'nın ilk hâli kullanıcının ilk ayındaki her yeni fatura türünde yanlış alarm veriyordu (114 FP → 0). R7'deki mutlak alt sınır yanlış alarmları 123'ten 29'a indirdi. |
+| K21 | Veri üreticisine "zor negatifler" (AVM turu, uygulama içi küçük alımlar, seyahatte gece harcaması, yeni alıcıya meşru büyük havale, meşru çift alım) ve "sinsi" dolandırıcılık varyantları eklendi. | İlk sürümde test F1 ≈ 0,98 / ROC-AUC ≈ 1,000 çıkıyordu; bu, verinin gerçekçi olmayacak kadar kolay olduğunu gösteriyordu. Zorlaştırma sonrası sonuçlar daha anlamlı. |
+| K22 | Eşik, eğitim setindeki 5-fold **out-of-fold** olasılıklar (validation) üzerinde seçilir; test seti eşik seçiminde kullanılmaz. | Bölüm 6.4'teki "eşik test setinde değil validation üzerinde seçilir" şartı; ayrı bir validation bölmesine göre veriyi daha verimli kullanır. |
+| K23 | Uyarıdaki "en etkili özellikler" = RF özellik önemi × normal sınıfa göre |z-skoru|. | SHAP gibi ek paket gerektirmeyen, sunumda anlatılabilir bir açıklama yöntemi. |
 | K4 | Kurulumun tamamlandığı `.venv/.kurulum_tamam` işaret dosyasıyla izlenir. | Paket yüklemesi yarıda kesilirse bir sonraki çalıştırmada tekrar denenir. |
 
 ## Engeller
@@ -42,4 +49,16 @@
 - Yok.
 
 ## Ölçülen metrikler
-- Henüz yok (Faz 4'te doldurulacak).
+Kaynak: `reports/metrics.json` (test seti, %30, seed 42). Veri: 63398 gider işlemi (%2.66 dolandırıcılık), 3433 fatura.
+
+| İşlemler | Accuracy | Precision | Recall | F1 | ROC-AUC |
+|---|---|---|---|---|---|
+| Sahte (hep normal) | 0.9734 | 0.0000 | 0.0000 | 0.0000 | 0.5000 |
+| LR | 0.9586 | 0.3842 | 0.9267 | 0.5432 | 0.9858 |
+| RF | 0.9944 | 0.8966 | 0.8931 | 0.8948 | 0.9919 |
+| IF | 0.9767 | 0.5581 | 0.5802 | 0.5689 | 0.9555 |
+| Kurallar | 0.9840 | 0.7959 | 0.5327 | 0.6382 | 0.7646 |
+| Hibrit | 0.9926 | 0.8333 | 0.9010 | 0.8658 | 0.9897 |
+
+- Kalite eşikleri: hibrit F1 = **0.8658** (≥ 0,80 ✔), RF ROC-AUC = **0.9919** (≥ 0,90 ✔).
+- Faturalar: hibrit F1 = 1.0000, RF ROC-AUC = 1.0000 (fatura senaryoları sentetik veride kolay ayrışıyor; raporda sınırlılık olarak belirtilmeli).

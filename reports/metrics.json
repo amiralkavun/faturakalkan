@@ -1,0 +1,363 @@
+{
+  "generated_at": "2026-12-12T22:09:48",
+  "model_version": "1.0",
+  "trained_at": "2026-12-12T22:07:49",
+  "dataset": {
+    "transactions": {
+      "rows": 63398,
+      "fraud": 1684,
+      "fraud_rate": 0.026562352124672704,
+      "scenarios": {
+        "normal": 61714,
+        "card_theft_burst": 768,
+        "card_testing": 599,
+        "account_takeover_transfer": 184,
+        "duplicate_charge": 133
+      },
+      "n_train": 44378,
+      "n_test": 19020,
+      "users": 80,
+      "profiles": {
+        "employee": 32,
+        "student": 31,
+        "family": 17
+      }
+    },
+    "invoices": {
+      "rows": 3433,
+      "fraud": 105,
+      "fraud_rate": 0.030585493737256043,
+      "scenarios": {
+        "normal": 3328,
+        "fake_provider_invoice": 56,
+        "inflated_invoice": 49
+      },
+      "n_train": 2403,
+      "n_test": 1030
+    }
+  },
+  "transactions": {
+    "metrics": {
+      "dummy": {
+        "accuracy": 0.9734490010515248,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "roc_auc": 0.5,
+        "pr_auc": 0.02655099894847529,
+        "tp": 0,
+        "fp": 0,
+        "fn": 505,
+        "tn": 18515
+      },
+      "logistic_regression": {
+        "accuracy": 0.9586225026288118,
+        "precision": 0.3842364532019704,
+        "recall": 0.9267326732673268,
+        "f1": 0.543238537434707,
+        "roc_auc": 0.9857600072726689,
+        "pr_auc": 0.8198338046227135,
+        "tp": 468,
+        "fp": 750,
+        "fn": 37,
+        "tn": 17765
+      },
+      "random_forest": {
+        "accuracy": 0.9944269190325973,
+        "precision": 0.8966202783300199,
+        "recall": 0.8930693069306931,
+        "f1": 0.8948412698412699,
+        "roc_auc": 0.9918538086592888,
+        "pr_auc": 0.9457602407458667,
+        "tp": 451,
+        "fp": 52,
+        "fn": 54,
+        "tn": 18463
+      },
+      "isolation_forest": {
+        "accuracy": 0.9766561514195583,
+        "precision": 0.5580952380952381,
+        "recall": 0.5801980198019802,
+        "f1": 0.5689320388349515,
+        "roc_auc": 0.955546345884926,
+        "pr_auc": 0.4855723193906736,
+        "tp": 293,
+        "fp": 232,
+        "fn": 212,
+        "tn": 18283
+      },
+      "rules": {
+        "accuracy": 0.9839642481598317,
+        "precision": 0.7958579881656804,
+        "recall": 0.5326732673267327,
+        "f1": 0.638196915776987,
+        "roc_auc": 0.7645729044954185,
+        "pr_auc": 0.4472547898770987,
+        "tp": 269,
+        "fp": 69,
+        "fn": 236,
+        "tn": 18446
+      },
+      "hybrid": {
+        "accuracy": 0.9925867507886436,
+        "precision": 0.8333333333333334,
+        "recall": 0.900990099009901,
+        "f1": 0.8658420551855376,
+        "roc_auc": 0.989710884672048,
+        "pr_auc": 0.7886818129112116,
+        "tp": 455,
+        "fp": 91,
+        "fn": 50,
+        "tn": 18424
+      }
+    },
+    "scenarios": [
+      {
+        "scenario": "card_theft_burst",
+        "label": "Çalıntı kartla ani harcama",
+        "count": 224,
+        "recall_rules": 0.5714285714285714,
+        "recall_random_forest": 0.8348214285714286,
+        "recall_isolation_forest": 0.65625,
+        "recall_hybrid": 0.8258928571428571
+      },
+      {
+        "scenario": "card_testing",
+        "label": "Kart testi",
+        "count": 181,
+        "recall_rules": 0.4143646408839779,
+        "recall_random_forest": 0.9613259668508287,
+        "recall_isolation_forest": 0.48066298342541436,
+        "recall_hybrid": 0.9558011049723757
+      },
+      {
+        "scenario": "account_takeover_transfer",
+        "label": "Hesap ele geçirme transferi",
+        "count": 60,
+        "recall_rules": 0.43333333333333335,
+        "recall_random_forest": 0.9166666666666666,
+        "recall_isolation_forest": 0.9833333333333333,
+        "recall_hybrid": 0.95
+      },
+      {
+        "scenario": "duplicate_charge",
+        "label": "Mükerrer çekim",
+        "count": 40,
+        "recall_rules": 1.0,
+        "recall_random_forest": 0.875,
+        "recall_isolation_forest": 0.0,
+        "recall_hybrid": 1.0
+      },
+      {
+        "scenario": "normal",
+        "label": "Normal (yanlış alarm oranı)",
+        "count": 18515,
+        "recall_rules": 0.0037267080745341614,
+        "recall_random_forest": 0.0028085336213880636,
+        "recall_isolation_forest": 0.012530380772346746,
+        "recall_hybrid": 0.004914933837429111
+      }
+    ],
+    "n_test": 19020,
+    "n_test_fraud": 505,
+    "threshold": 0.54
+  },
+  "invoices": {
+    "metrics": {
+      "dummy": {
+        "accuracy": 0.9689320388349515,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "roc_auc": 0.5,
+        "pr_auc": 0.031067961165048542,
+        "tp": 0,
+        "fp": 0,
+        "fn": 32,
+        "tn": 998
+      },
+      "logistic_regression": {
+        "accuracy": 0.9941747572815534,
+        "precision": 0.8611111111111112,
+        "recall": 0.96875,
+        "f1": 0.9117647058823529,
+        "roc_auc": 0.9979020541082164,
+        "pr_auc": 0.97885101010101,
+        "tp": 31,
+        "fp": 5,
+        "fn": 1,
+        "tn": 993
+      },
+      "random_forest": {
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "roc_auc": 1.0,
+        "pr_auc": 1.0,
+        "tp": 32,
+        "fp": 0,
+        "fn": 0,
+        "tn": 998
+      },
+      "isolation_forest": {
+        "accuracy": 0.9883495145631068,
+        "precision": 0.8125,
+        "recall": 0.8125,
+        "f1": 0.8125,
+        "roc_auc": 0.9902930861723447,
+        "pr_auc": 0.8806743149220726,
+        "tp": 26,
+        "fp": 6,
+        "fn": 6,
+        "tn": 992
+      },
+      "rules": {
+        "accuracy": 0.9932038834951457,
+        "precision": 1.0,
+        "recall": 0.78125,
+        "f1": 0.8771929824561403,
+        "roc_auc": 0.890625,
+        "pr_auc": 0.7880461165048543,
+        "tp": 25,
+        "fp": 0,
+        "fn": 7,
+        "tn": 998
+      },
+      "hybrid": {
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "roc_auc": 1.0,
+        "pr_auc": 1.0,
+        "tp": 32,
+        "fp": 0,
+        "fn": 0,
+        "tn": 998
+      }
+    },
+    "scenarios": [
+      {
+        "scenario": "inflated_invoice",
+        "label": "Şişirilmiş fatura",
+        "count": 14,
+        "recall_rules": 0.9285714285714286,
+        "recall_random_forest": 1.0,
+        "recall_isolation_forest": 1.0,
+        "recall_hybrid": 1.0
+      },
+      {
+        "scenario": "fake_provider_invoice",
+        "label": "Sahte sağlayıcı faturası",
+        "count": 18,
+        "recall_rules": 0.6666666666666666,
+        "recall_random_forest": 1.0,
+        "recall_isolation_forest": 0.6666666666666666,
+        "recall_hybrid": 1.0
+      },
+      {
+        "scenario": "normal",
+        "label": "Normal (yanlış alarm oranı)",
+        "count": 998,
+        "recall_rules": 0.0,
+        "recall_random_forest": 0.0,
+        "recall_isolation_forest": 0.006012024048096192,
+        "recall_hybrid": 0.0
+      }
+    ],
+    "n_test": 1030,
+    "n_test_fraud": 32,
+    "threshold": 0.4
+  },
+  "best_params": {
+    "transactions": {
+      "max_depth": "None",
+      "min_samples_leaf": 1,
+      "n_estimators": 200
+    },
+    "invoices": {
+      "max_depth": "None",
+      "min_samples_leaf": 1,
+      "n_estimators": 100
+    }
+  },
+  "cv": {
+    "transactions": {
+      "logistic_regression": {
+        "f1": {
+          "mean": 0.5413295154595362,
+          "std": 0.005104713433745094
+        },
+        "roc_auc": {
+          "mean": 0.9857637775925377,
+          "std": 0.0030860187323453955
+        },
+        "precision": {
+          "mean": 0.3820524585502528,
+          "std": 0.005840292902503715
+        },
+        "recall": {
+          "mean": 0.9287558600793364,
+          "std": 0.011787701848865685
+        }
+      },
+      "random_forest": {
+        "f1": {
+          "mean": 0.8819225253539635,
+          "std": 0.008499324311224575
+        },
+        "roc_auc": {
+          "mean": 0.9920735033275397,
+          "std": 0.003371045974359809
+        },
+        "precision": {
+          "mean": 0.889975237849543,
+          "std": 0.015418581117401745
+        },
+        "recall": {
+          "mean": 0.8744969347277317,
+          "std": 0.01854597002433916
+        }
+      }
+    },
+    "invoices": {
+      "logistic_regression": {
+        "f1": {
+          "mean": 0.9861409796893668,
+          "std": 0.017040907364086446
+        },
+        "roc_auc": {
+          "mean": 0.9982219497240956,
+          "std": 0.003556100551808683
+        },
+        "precision": {
+          "mean": 0.9875,
+          "std": 0.024999999999999998
+        },
+        "recall": {
+          "mean": 0.9857142857142858,
+          "std": 0.02857142857142856
+        }
+      },
+      "random_forest": {
+        "f1": {
+          "mean": 0.9714103265827404,
+          "std": 0.026743210130327738
+        },
+        "roc_auc": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "precision": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "recall": {
+          "mean": 0.9457142857142857,
+          "std": 0.0501788185612171
+        }
+      }
+    }
+  }
+}

@@ -47,6 +47,8 @@ R5_INVOICE_RATIO = 2.5
 USER_HISTORY_DAYS = 90
 PROVIDER_HISTORY_COUNT = 6
 TRANSFER_NEW_PAYEE_RATIO = 8.0  # R7: yeni alıcıya normalin çok üstünde transfer
+TRANSFER_NEW_PAYEE_MIN_AMOUNT = 5000.0  # R7: küçük havaleler için alarm üretme
+R6_MIN_SAME_TYPE_HISTORY = 2  # R6: aynı türde en az bu kadar geçmiş fatura varken yeni sağlayıcı şüphelidir
 
 # --- Uyarı ciddiyeti ---
 HIGH_RISK_SCORE = 0.8
