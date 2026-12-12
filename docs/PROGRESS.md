@@ -1,11 +1,8 @@
 # FaturaKalkan — İlerleme Kaydı
 
-## ⚠️ GELİŞTİRİCİ İŞLEMİ GEREKİYOR
-- **GitHub'a push için oturum açma:** GitHub CLI (`gh`) kuruldu ancak hesap oturumu açılmadı. `amiralkavun` hesabıyla bir terminalde `gh auth login` komutunu çalıştırın (tarayıcıda onay gerekir). Ardından depo oluşturma ve push işlemi yapılabilir (bkz. "Sıradaki adım").
-
 ## Durum
 - **Şu anki adım:** Tüm fazlar (0–7) tamamlandı.
-- **Sıradaki adım:** Geliştirici `gh auth login` yaptıktan sonra GitHub'a depo oluşturup `main` dalını push etmek (yukarıdaki ⚠️ madde). Öğrenciler: `docs/RAPOR_MATERYALLERI.md` içindeki kaynakları tek tek doğrulamalı.
+- **Sıradaki adım:** Yok. Depo: https://github.com/amiralkavun/faturakalkan (özel/private; `main` ve tüm faz dalları gönderildi). Öğrenciler: `docs/RAPOR_MATERYALLERI.md` içindeki kaynakları tek tek doğrulamalı.
 
 ## Tamamlananlar
 - Ortam: Git 2.51, Python 3.14.3 (≥ 3.12 şartını sağlıyor), GitHub CLI (winget ile kuruldu).
@@ -52,6 +49,7 @@
 | K30 | Sahte faturalar simülasyonda tek tek eklenip değerlendirildikten sonra silinir. | Art arda eklenen şişirilmiş faturalar sağlayıcı medyanını yükseltip sonraki denemeleri etkilemesin (her deneme bağımsız). |
 | K31 | Ekran görüntüleri geçici bir `instance` klasöründe, demo verisi + simüle saldırılarla (brute-force, spraying, elle bozulan denetim kaydı) oluşturulur. | Gerçek `instance/` verisini kirletmeden güvenlik ekranlarını dolu göstermek için. |
 | K32 | Rapor materyallerinde yalnızca var olduğundan emin olunan kaynaklar kullanıldı; sayfa/DOI'si kesin olmayan (PaySim) `[DOĞRULANMALI]` işaretli. Güncel istatistik uydurulmadı; öğrencilerin resmi kaynaklardan eklemesi önerildi. | Bölüm 13 kuralı. |
+| K33 | GitHub deposu **özel (private)** olarak oluşturuldu. | Spesifikasyon görünürlük belirtmiyordu; herkese açmak geri alınması zor bir işlem olduğu için karar geliştiriciye bırakıldı (GitHub ayarlarından tek tıkla açılabilir). |
 | K4 | Kurulumun tamamlandığı `.venv/.kurulum_tamam` işaret dosyasıyla izlenir. | Paket yüklemesi yarıda kesilirse bir sonraki çalıştırmada tekrar denenir. |
 
 ## Engeller
