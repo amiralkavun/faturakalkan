@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Analiz{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Analiz</h1>
+<div class="row g-3">
+  <div class="col-12"><div class="card"><div class="card-body table-responsive">
+    <h2 class="h5">Aylık özet</h2>
+    <table class="table table-sm mb-0">
+      <thead><tr><th>Ay</th><th class="text-end">Gelir</th><th class="text-end">Gider</th><th class="text-end">Net</th><th class="text-end">Tasarruf oranı</th></tr></thead>
+      <tbody>
+      {% for m in series|reverse %}
+        <tr><td>{{ m.label }}</td><td class="text-end">{{ m.income|tl }}</td><td class="text-end">{{ m.expense|tl }}</td>
+            <td class="text-end {{ 'text-success' if m.net >= 0 else 'text-danger' }}">{{ m.net|tl }}</td>
+            <td class="text-end">{{ '%%%.0f'|format(m.savings_rate) if m.savings_rate is not none else '-' }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div></div></div>
+
+  <div class="col-lg-7"><div class="card h-100"><div class="card-body">
+    <h2 class="h5">Kategori karşılaştırması: {{ prev_label }} → {{ this_label }}</h2>
+    <div class="chart-box"><canvas data-chart="bar" data-source="chart-comparison"></canvas></div>
+  </div></div></div>
+  <div class="col-lg-5"><div class="card h-100"><div class="card-body table-responsive">
+    <h2 class="h5">Kategori tablosu</h2>
+    <table class="table table-sm mb-0">
+      <thead><tr><th>Kategori</th><th class="text-end">Bu ay</th><th class="text-end">Geçen ay</th><th class="text-end">3 ay ort.</th><th class="text-end">Değişim</th></tr></thead>
+      <tbody>
+      {% for c in comparison %}
+        <tr><td>{{ c.name }}</td><td class="text-end">{{ c.current|tl }}</td><td class="text-end">{{ c.previous|tl }}</td><td class="text-end">{{ c.avg3|tl }}</td>
+            <td class="text-end {{ 'text-danger' if c.change and c.change > 0 else 'text-success' }}">{{ '%%%+.0f'|format(c.change) if c.change is not none else '-' }}</td></tr>
+      {% else %}<tr><td colspan="5" class="text-muted">Veri yok.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div></div></div>
+
+  <div class="col-lg-6"><div class="card h-100"><div class="card-body">
+    <h2 class="h5">En çok harcama yapılan işyerleri (12 ay)</h2>
+    <table class="table table-sm mb-0">
+      <thead><tr><th>#</th><th>İşyeri</th><th class="text-end">İşlem</th><th class="text-end">Toplam</th></tr></thead>
+      <tbody>
+      {% for m in merchants %}
+        <tr><td>{{ loop.index }}</td><td>{{ m.name }}</td><td class="text-end">{{ m.count }}</td><td class="text-end">{{ m.total|tl }}</td></tr>
+      {% else %}<tr><td colspan="4" class="text-muted">Veri yok.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div></div></div>
+  <div class="col-lg-6"><div class="card h-100"><div class="card-body">
+    <h2 class="h5">Fatura türlerinin yıllık toplamı</h2>
+    <table class="table table-sm">
+      <thead><tr><th>Tür</th>{% for y in years %}<th class="text-end">{{ y }}</th>{% endfor %}</tr></thead>
+      <tbody>
+      {% for r in invoice_rows %}
+        <tr><td>{{ r.type }}</td>{% for y in years %}<td class="text-end">{{ r[y]|tl }}</td>{% endfor %}</tr>
+      {% else %}<tr><td colspan="3" class="text-muted">Veri yok.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+    <div class="chart-box-sm"><canvas data-chart="bar" data-source="chart-invoice-years"></canvas></div>
+  </div></div></div>
+</div>
+<script type="application/json" id="chart-comparison">{{ chart_comparison|tojson }}</script>
+<script type="application/json" id="chart-invoice-years">{{ chart_invoices|tojson }}</script>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/chartjs/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}

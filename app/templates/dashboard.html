@@ -1,6 +1,60 @@
 {% extends "base.html" %}
+{% from "_macros.html" import post_button, severity_badge %}
 {% block title %}Panel{% endblock %}
 {% block content %}
-<h1 class="h3">FaturaKalkan</h1>
-<p>Güvenli fatura takip ve gelir-gider analiz sistemi.</p>
+<h1 class="h3 mb-3">Panel <small class="text-muted fs-6">{{ month_label }}</small></h1>
+<div class="row g-3 mb-3">
+  <div class="col-md-3"><div class="card"><div class="card-body"><div class="text-muted small">Bu ay gelir</div><div class="stat-value text-success">{{ month.income|tl }}</div></div></div></div>
+  <div class="col-md-3"><div class="card"><div class="card-body"><div class="text-muted small">Bu ay gider</div><div class="stat-value text-danger">{{ month.expense|tl }}</div></div></div></div>
+  <div class="col-md-3"><div class="card"><div class="card-body"><div class="text-muted small">Net</div><div class="stat-value {{ 'text-success' if month.net >= 0 else 'text-danger' }}">{{ month.net|tl }}</div></div></div></div>
+  <div class="col-md-3"><div class="card"><div class="card-body"><div class="text-muted small">Açık güvenlik uyarısı</div><div class="stat-value {{ 'text-danger' if open_alert_count else '' }}">{{ open_alert_count }}</div></div></div></div>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-lg-8"><div class="card h-100"><div class="card-body">
+    <h2 class="h5">Son 12 ay gelir - gider</h2>
+    <div class="chart-box"><canvas data-chart="bar" data-source="chart-monthly"></canvas></div>
+  </div></div></div>
+  <div class="col-lg-4"><div class="card h-100"><div class="card-body">
+    <h2 class="h5">Bu ayın gider dağılımı</h2>
+    {% if chart_categories.labels %}
+    <div class="chart-box"><canvas data-chart="doughnut" data-source="chart-categories"></canvas></div>
+    {% else %}<p class="text-muted">Bu ay gider yok.</p>{% endif %}
+  </div></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-6"><div class="card h-100"><div class="card-body">
+    <h2 class="h5">Yaklaşan ve gecikmiş faturalar</h2>
+    <table class="table table-sm mb-0">
+      <tbody>
+      {% for inv in overdue %}
+        <tr class="table-danger"><td>{{ INVOICE_TYPES[inv.invoice_type] }}</td><td><a href="{{ url_for('invoices.detail', invoice_id=inv.id) }}">{{ inv.provider }}</a></td>
+            <td class="text-end">{{ inv.amount|tl }}</td><td><span class="badge text-bg-danger">Gecikmiş · {{ inv.due_date|d }}</span></td>
+            <td>{{ post_button(url_for('invoices.pay', invoice_id=inv.id), 'Öde', 'btn btn-sm btn-outline-success') }}</td></tr>
+      {% endfor %}
+      {% for inv in upcoming %}
+        <tr><td>{{ INVOICE_TYPES[inv.invoice_type] }}</td><td><a href="{{ url_for('invoices.detail', invoice_id=inv.id) }}">{{ inv.provider }}</a></td>
+            <td class="text-end">{{ inv.amount|tl }}</td><td><span class="badge text-bg-warning">Son gün {{ inv.due_date|d }}</span></td>
+            <td>{{ post_button(url_for('invoices.pay', invoice_id=inv.id), 'Öde', 'btn btn-sm btn-outline-success') }}</td></tr>
+      {% endfor %}
+      {% if not overdue and not upcoming %}<tr><td class="text-muted">Önümüzdeki 14 gün içinde ödenecek fatura yok. 🎉</td></tr>{% endif %}
+      </tbody>
+    </table>
+  </div></div></div>
+  <div class="col-lg-6"><div class="card h-100"><div class="card-body">
+    <h2 class="h5">Açık güvenlik uyarıları</h2>
+    <ul class="list-group list-group-flush">
+    {% for a in alerts %}
+      <li class="list-group-item px-0">{{ severity_badge(a.severity) }}
+        {% if has_endpoint('alerts.detail') %}<a href="{{ url_for('alerts.detail', alert_id=a.id) }}">{{ a.title }}</a>{% else %}{{ a.title }}{% endif %}
+        <span class="small text-muted">· {{ a.created_at|dt }}</span></li>
+    {% else %}<li class="list-group-item px-0 text-muted">Açık uyarı yok.</li>{% endfor %}
+    </ul>
+  </div></div></div>
+</div>
+<script type="application/json" id="chart-monthly">{{ chart_monthly|tojson }}</script>
+<script type="application/json" id="chart-categories">{{ chart_categories|tojson }}</script>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/chartjs/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
 {% endblock %}
