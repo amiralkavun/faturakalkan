@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}İki faktörlü doğrulama{% endblock %}
+{% block content %}
+<div class="card auth-card">
+  <div class="card-body p-4">
+    <h1 class="h4 mb-3">İki faktörlü doğrulama</h1>
+    <p class="text-muted small">Kimlik doğrulayıcı uygulamanızdaki 6 haneli kodu girin.</p>
+    <form method="post" novalidate>
+      {{ form.csrf_token }}
+      {{ field(form.code) }}
+      {{ form.submit(class="btn btn-primary w-100") }}
+    </form>
+  </div>
+</div>
+{% endblock %}

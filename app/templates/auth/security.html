@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}Güvenlik ayarları{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Güvenlik ayarları</h1>
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="h5">İki faktörlü doğrulama (2FA)</h2>
+      {% if current_user.totp_enabled %}
+        <p><span class="badge text-bg-success">Etkin</span> Girişlerde parolanıza ek olarak uygulamadaki kod istenir.</p>
+        <form method="post" action="{{ url_for('auth.totp_disable') }}" novalidate>
+          {{ disable_form.csrf_token }}
+          {{ field(disable_form.password) }}
+          {{ field(disable_form.code) }}
+          {{ disable_form.submit(class="btn btn-outline-danger") }}
+        </form>
+      {% elif qr %}
+        <p>1. Google Authenticator veya benzeri bir uygulamayla QR kodu okutun:</p>
+        <img src="{{ qr }}" alt="2FA QR kodu" class="qr-img d-block mb-2">
+        <p class="small text-muted">QR okutamıyorsanız anahtar: <span class="mono">{{ secret }}</span></p>
+        <p>2. Uygulamanın ürettiği kodu girin:</p>
+        <form method="post" action="{{ url_for('auth.totp_enable') }}" novalidate>
+          {{ enable_form.csrf_token }}
+          {{ field(enable_form.code) }}
+          {{ enable_form.submit(class="btn btn-success") }}
+        </form>
+      {% else %}
+        <p><span class="badge text-bg-secondary">Kapalı</span> Hesabınızı parola çalınmasına karşı korumak için 2FA'yı açın.</p>
+        <form method="post" action="{{ url_for('auth.totp_setup') }}">
+          {{ setup_form.csrf_token }}
+          <button type="submit" class="btn btn-primary">2FA kurulumunu başlat</button>
+        </form>
+      {% endif %}
+    </div></div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="h5">Parola değiştir</h2>
+      <form method="post" action="{{ url_for('auth.change_password') }}" novalidate>
+        {{ password_form.csrf_token }}
+        {{ field(password_form.current_password) }}
+        {{ field(password_form.new_password) }}
+        <p class="form-text mt-n2 mb-3">{{ PASSWORD_RULES_TEXT }}</p>
+        {{ field(password_form.confirm) }}
+        {{ password_form.submit(class="btn btn-primary") }}
+      </form>
+    </div></div>
+  </div>
+  <div class="col-12">
+    <div class="card"><div class="card-body">
+      <h2 class="h5">Son 10 giriş</h2>
+      <div class="table-responsive">
+      <table class="table table-sm mb-0">
+        <thead><tr><th>Tarih</th><th>IP adresi</th><th>Tarayıcı</th></tr></thead>
+        <tbody>
+        {% for a in recent_logins %}
+          <tr><td>{{ a.created_at|dt }}</td><td>{{ a.ip_address }}</td><td class="small text-muted">{{ a.user_agent or '-' }}</td></tr>
+        {% else %}
+          <tr><td colspan="3" class="text-muted">Kayıt yok.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      </div>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

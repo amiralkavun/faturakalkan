@@ -1,0 +1,24 @@
+{% macro field(f, label=True, cls="") %}
+<div class="mb-3">
+  {% if label %}{{ f.label(class="form-label") }}{% endif %}
+  {% if f.type == "SelectField" %}
+    {{ f(class="form-select " ~ cls ~ (" is-invalid" if f.errors else "")) }}
+  {% elif f.type == "BooleanField" %}
+    {{ f(class="form-check-input") }}
+  {% else %}
+    {{ f(class="form-control " ~ cls ~ (" is-invalid" if f.errors else "")) }}
+  {% endif %}
+  {% for e in f.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+</div>
+{% endmacro %}
+
+{% macro post_button(action, label, cls="btn btn-sm btn-outline-secondary", confirm=None) %}
+<form method="post" action="{{ action }}" class="d-inline">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button type="submit" class="{{ cls }}"{% if confirm %} data-confirm="{{ confirm }}"{% endif %}>{{ label }}</button>
+</form>
+{% endmacro %}
+
+{% macro severity_badge(s) %}
+<span class="badge text-bg-{{ {'high':'danger','medium':'warning','low':'info'}.get(s, 'secondary') }}">{{ {'high':'Yüksek','medium':'Orta','low':'Düşük'}.get(s, s) }}</span>
+{% endmacro %}

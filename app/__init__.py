@@ -41,8 +41,11 @@ def create_app(overrides: dict | None = None, instance_dir: str | Path | None = 
     login_manager.init_app(app)
     csrf.init_app(app)
 
-    from .blueprints import dashboard
-    for module in (dashboard,):
+    from .security.headers import register_security_hooks
+    register_security_hooks(app)
+
+    from .blueprints import admin, auth, dashboard
+    for module in (auth, dashboard, admin):
         app.register_blueprint(module.bp)
 
     _register_template_helpers(app)
@@ -56,16 +59,21 @@ def create_app(overrides: dict | None = None, instance_dir: str | Path | None = 
 
 
 def _register_template_helpers(app: Flask) -> None:
+    from .security.passwords import PASSWORD_RULES_TEXT
+
     app.jinja_env.filters["tl"] = format_tl
     app.jinja_env.filters["dt"] = lambda d: d.strftime("%d.%m.%Y %H:%M") if d else "-"
     app.jinja_env.filters["d"] = lambda d: d.strftime("%d.%m.%Y") if d else "-"
     app.jinja_env.filters["pct"] = lambda v: f"%{float(v) * 100:.0f}" if v is not None else "-"
+
+    app.jinja_env.globals["has_endpoint"] = lambda name: name in app.view_functions
 
     @app.context_processor
     def inject_globals():
         return {
             "INVOICE_TYPES": INVOICE_TYPES,
             "CHANNELS": CHANNELS,
+            "PASSWORD_RULES_TEXT": PASSWORD_RULES_TEXT,
         }
 
 
