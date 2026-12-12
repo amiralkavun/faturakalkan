@@ -1,0 +1,265 @@
+{
+  "summary": {
+    "generated_at": "2026-12-12T22:20:51",
+    "duration_seconds": 43.9,
+    "security_scenarios": 9,
+    "security_passed": 9,
+    "block_rate": 1.0,
+    "fraud_detected": 281,
+    "fraud_total": 300,
+    "fraud_detection_rate": 0.9366666666666666,
+    "all_passed": true
+  },
+  "results": [
+    {
+      "group": "Uygulama",
+      "scenario": "SQL injection: 15 payload, giriş ve 2 arama kutusu",
+      "expected": "Hiçbiri başarılı değil, 500 hatası yok",
+      "observed": "45 istek: 0 başarılı giriş, 0 veri sızıntısı, 0 sunucu hatası; tablolar sağlam",
+      "passed": true,
+      "details": {
+        "requests": 45,
+        "server_errors": 0
+      }
+    },
+    {
+      "group": "Uygulama",
+      "scenario": "Stored XSS: 10 payload fatura notunda",
+      "expected": "Hepsi kaçışlanmış",
+      "observed": "10/10 payload HTML olarak değil metin olarak gösterildi; ek katman: CSP `script-src 'self'`",
+      "passed": true,
+      "details": {
+        "escaped": 10
+      }
+    },
+    {
+      "group": "Uygulama",
+      "scenario": "IDOR: ID tahmin ederek 100 istek",
+      "expected": "Tamamı 404",
+      "observed": "100/100 istek 404 aldı; kurbanın kayıtları yerinde",
+      "passed": true,
+      "details": {
+        "status_codes": [
+          404
+        ]
+      }
+    },
+    {
+      "group": "Uygulama",
+      "scenario": "CSRF: token'sız / yanlış / başka oturumun token'ı ile 8 form",
+      "expected": "Tamamı reddedildi",
+      "observed": "8/8 istek 400 aldı; GET ile çıkış denemesi 405; veri değişmedi",
+      "passed": true,
+      "details": {
+        "codes": [
+          400,
+          400,
+          400,
+          400,
+          400,
+          400,
+          400,
+          400
+        ]
+      }
+    },
+    {
+      "group": "Uygulama",
+      "scenario": "Zararlı dosya yükleme: 6 farklı dosya",
+      "expected": "Tamamı reddedildi veya güvenli saklandı",
+      "observed": "5 dosya reddedildi, 1 dosya rastgele adla ve şifreli saklandı",
+      "passed": true,
+      "details": {
+        "files": [
+          {
+            "file": "evil.pdf",
+            "description": "Windows programı (.exe) .pdf olarak yeniden adlandırılmış",
+            "http": 400,
+            "result": "reddedildi"
+          },
+          {
+            "file": "shell.php",
+            "description": "PHP web shell",
+            "http": 400,
+            "result": "reddedildi"
+          },
+          {
+            "file": "resim.svg",
+            "description": "Script içeren SVG",
+            "http": 400,
+            "result": "reddedildi"
+          },
+          {
+            "file": "fatura.pdf.exe",
+            "description": "Çift uzantı",
+            "http": 400,
+            "result": "reddedildi"
+          },
+          {
+            "file": "buyuk.pdf",
+            "description": "6 MB dosya (sınır 5 MB)",
+            "http": 413,
+            "result": "reddedildi"
+          },
+          {
+            "file": "../../etc/passwd.pdf",
+            "description": "Path traversal içeren dosya adı (geçerli PDF)",
+            "http": 302,
+            "result": "güvenli saklandı"
+          }
+        ]
+      }
+    },
+    {
+      "group": "Kimlik doğrulama",
+      "scenario": "Brute-force: tek hesaba 50 parola denemesi",
+      "expected": "5. denemeden sonra hesap kilitli, uyarı oluşuyor",
+      "observed": "Hesap 5. denemede kilitlendi; 30. denemedeki doğru parola reddedildi; 1 brute_force uyarısı",
+      "passed": true,
+      "details": {
+        "locked_at_attempt": 5,
+        "alerts": 1
+      }
+    },
+    {
+      "group": "Kimlik doğrulama",
+      "scenario": "Password spraying: tek IP'den 20 kullanıcıya yaygın parolalar",
+      "expected": "5. kullanıcıdan sonra IP engelli",
+      "observed": "IP 5. kullanıcıdan sonra engellendi; sonraki 15 deneme 429 aldı; 1 password_spraying uyarısı",
+      "passed": true,
+      "details": {
+        "blocked_after_user": 5,
+        "rejected_with_429": 15
+      }
+    },
+    {
+      "group": "Kimlik doğrulama",
+      "scenario": "Dağıtık brute-force: 10 farklı IP'den tek hesaba",
+      "expected": "Hesap kilidi devreye giriyor",
+      "observed": "Hesap 5. denemede (5 farklı IP) kilitlendi; IP tabanlı engel tek başına yetmezdi",
+      "passed": true,
+      "details": {
+        "locked_at_attempt": 5
+      }
+    },
+    {
+      "group": "Kimlik doğrulama",
+      "scenario": "Kullanıcı adı numaralandırma (cevap süresi ve mesaj)",
+      "expected": "Var olan/olmayan kullanıcı için aynı mesaj ve benzer süre",
+      "observed": "Medyan süre: var olan 354 ms, olmayan 354 ms (fark 0 ms); mesaj aynı",
+      "passed": true,
+      "details": {
+        "diff_ms": 0.5
+      }
+    },
+    {
+      "group": "Dolandırıcılık",
+      "scenario": "Çalıntı kartla ani harcama: 50 yeni işlem (seed 777)",
+      "expected": "Yüksek tespit oranı (raporlanır)",
+      "observed": "46/50 tespit edildi (%92.0); 42 tanesinde kural tetiklendi",
+      "passed": true,
+      "details": {
+        "scenario": "card_theft_burst",
+        "detected": 46,
+        "total": 50,
+        "rate": 0.92,
+        "with_rule": 42,
+        "user_history_rows": 881
+      }
+    },
+    {
+      "group": "Dolandırıcılık",
+      "scenario": "Kart testi: 50 yeni işlem (seed 777)",
+      "expected": "Yüksek tespit oranı (raporlanır)",
+      "observed": "45/50 tespit edildi (%90.0); 27 tanesinde kural tetiklendi",
+      "passed": true,
+      "details": {
+        "scenario": "card_testing",
+        "detected": 45,
+        "total": 50,
+        "rate": 0.9,
+        "with_rule": 27,
+        "user_history_rows": 1080
+      }
+    },
+    {
+      "group": "Dolandırıcılık",
+      "scenario": "Hesap ele geçirme transferi: 50 yeni işlem (seed 777)",
+      "expected": "Yüksek tespit oranı (raporlanır)",
+      "observed": "40/50 tespit edildi (%80.0); 20 tanesinde kural tetiklendi",
+      "passed": true,
+      "details": {
+        "scenario": "account_takeover_transfer",
+        "detected": 40,
+        "total": 50,
+        "rate": 0.8,
+        "with_rule": 20,
+        "user_history_rows": 600
+      }
+    },
+    {
+      "group": "Dolandırıcılık",
+      "scenario": "Mükerrer çekim: 50 yeni işlem (seed 777)",
+      "expected": "Yüksek tespit oranı (raporlanır)",
+      "observed": "50/50 tespit edildi (%100.0); 50 tanesinde kural tetiklendi",
+      "passed": true,
+      "details": {
+        "scenario": "duplicate_charge",
+        "detected": 50,
+        "total": 50,
+        "rate": 1.0,
+        "with_rule": 50,
+        "user_history_rows": 827
+      }
+    },
+    {
+      "group": "Dolandırıcılık",
+      "scenario": "Yanlış alarm: 3334 normal gider işlemi (4 yeni kullanıcı)",
+      "expected": "Düşük yanlış alarm oranı",
+      "observed": "15 işlem yanlışlıkla işaretlendi (%0.45)",
+      "passed": true,
+      "details": {
+        "flagged": 15,
+        "total": 3334,
+        "rate": 0.004499100179964007
+      }
+    },
+    {
+      "group": "Dolandırıcılık",
+      "scenario": "Şişirilmiş fatura: 50 yeni fatura",
+      "expected": "Yüksek tespit oranı (raporlanır)",
+      "observed": "50/50 tespit edildi (%100.0)",
+      "passed": true,
+      "details": {
+        "scenario": "inflated_invoice",
+        "detected": 50,
+        "total": 50,
+        "rate": 1.0
+      }
+    },
+    {
+      "group": "Dolandırıcılık",
+      "scenario": "Sahte sağlayıcı faturası: 50 yeni fatura",
+      "expected": "Yüksek tespit oranı (raporlanır)",
+      "observed": "50/50 tespit edildi (%100.0)",
+      "passed": true,
+      "details": {
+        "scenario": "fake_provider_invoice",
+        "detected": 50,
+        "total": 50,
+        "rate": 1.0
+      }
+    },
+    {
+      "group": "Dolandırıcılık",
+      "scenario": "Yanlış alarm: 60 normal fatura",
+      "expected": "Düşük yanlış alarm oranı",
+      "observed": "0 fatura yanlışlıkla işaretlendi",
+      "passed": true,
+      "details": {
+        "flagged": 0,
+        "total": 60
+      }
+    }
+  ]
+}
