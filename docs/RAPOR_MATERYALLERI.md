@@ -264,33 +264,43 @@ Personal financial data is exposed to threats such as password cracking, account
 - **Kullanıcı (`user`):** kendi faturaları, işlemleri, analiz, rapor, uyarılar, güvenlik ayarları
 - **Yönetici (`admin`):** kullanıcı yönetimi (kilitle/aç, rol), güvenlik izleme, denetim kaydı ve bütünlük doğrulama, model sayfası. Admin kendi rolünü değiştiremez ve kendini kilitleyemez.
 
-**Ekran görüntüleri** (`docs/ekran_goruntuleri/`, `python -m scripts.ekran_goruntuleri` ile otomatik; açıklamalar `docs/ekran_goruntuleri/README.md` dosyasında):
+**Ekran görüntüleri** (`docs/ekran_goruntuleri/`, `python -m scripts.ekran_goruntuleri` ile otomatik, 1920x1080 tam sayfa; açıklamalar ve `reports/figures/` grafik listesi `docs/ekran_goruntuleri/README.md` dosyasında):
 
 | Dosya | İçerik |
 |---|---|
-| `01_giris.png` | Giriş ekranı |
-| `02_hatali_giris.png` | Genel hata mesajı (kullanıcı adı sızdırılmaz) |
-| `03_kayit_parola_politikasi.png` | Zayıf/yaygın parolanın reddi (G1) |
-| `04_panel.png` | Panel |
-| `05_faturalar.png` | Fatura listesi ve grafik |
-| `06_fatura_detay.png` | Maskelenmiş abone no, şifreli ek |
-| `07_zararli_dosya_reddi.png` | `.exe` → `.pdf` reddi (G10) |
-| `08_xss_kacislandi.png` | `<script>` notunun metin olarak gösterimi (G8) |
-| `09_islemler.png` | Riskli işlemler |
-| `10_csv_ice_aktar.png` | CSV içe aktarma |
-| `11_analiz.png` | Analiz |
-| `12_raporlar.png` | CSV dışa aktarma |
-| `13_uyarilar.png` | Uyarı listesi |
-| `14_uyari_detay.png` | Gerekçeli uyarı + geri bildirim |
-| `15_anormal_fatura.png` | Anormal fatura uyarısı |
-| `16_2fa_kurulum.png` | 2FA QR kodu, son 10 giriş |
-| `17_idor_404.png` | IDOR denemesi → 404 (G9) |
-| `18_yetkisiz_403.png` | Admin sayfası → 403 (G9, G14) |
-| `19_admin_kullanicilar.png` | Kullanıcı yönetimi |
-| `20_admin_guvenlik_izleme.png` | Giriş denemeleri, engelli IP, kilitli hesap |
-| `21_denetim_kaydi_saglam.png` | Hash zinciri doğrulandı |
-| `22_denetim_kaydi_bozuk.png` | Elle değiştirilen kaydın tespiti (G13) |
-| `23_admin_model.png` | Model metrikleri ve ROC eğrisi |
+| `01_giris_sayfasi.png` | Giriş sayfası |
+| `02_hatali_giris_genel_mesaj.png` | Hatalı giriş |
+| `03_kayit_sayfasi.png` | Kayıt sayfası |
+| `04_kayit_zayif_parola_reddi.png` | Zayıf parola reddi |
+| `05_ana_panel.png` | Ana panel |
+| `06_fatura_listesi.png` | Fatura listesi |
+| `07_fatura_ekleme_formu.png` | Fatura ekleme formu |
+| `08_fatura_detay_sifreli_veri.png` | Fatura detayı |
+| `09_zararli_dosya_reddi.png` | Zararlı dosya reddi |
+| `10_xss_kacislama.png` | XSS koruması |
+| `11_islem_listesi.png` | İşlem listesi |
+| `12_supheli_islem_girisi.png` | Şüpheli işlem girişi |
+| `13_supheli_islem_sonucu.png` | Şüpheli işlem sonucu |
+| `14_csv_ice_aktarma.png` | CSV içe aktarma |
+| `15_analiz_sayfasi.png` | Analiz |
+| `16_raporlar_csv_disa_aktarma.png` | Raporlar |
+| `17_uyari_listesi.png` | Uyarı listesi |
+| `18_uyari_detay_supheli_islem.png` | Uyarı detayı: şüpheli işlem |
+| `19_uyari_geri_bildirim.png` | Kullanıcı geri bildirimi |
+| `20_uyari_detay_anormal_fatura.png` | Uyarı detayı: anormal fatura |
+| `21_guvenlik_ayarlari.png` | Güvenlik ayarları |
+| `22_parola_degistirme_hatasi.png` | Parola değiştirme |
+| `23_2fa_kurulum_qr_kod.png` | 2FA kurulumu |
+| `24_2fa_etkin.png` | 2FA etkin |
+| `25_2fa_giris_kodu.png` | 2FA ile giriş |
+| `26_idor_denemesi_404.png` | IDOR denemesi |
+| `27_yetkisiz_erisim_403.png` | Yetkisiz erişim |
+| `28_admin_kullanici_yonetimi.png` | Admin: kullanıcı yönetimi |
+| `29_admin_guvenlik_izleme.png` | Admin: güvenlik izleme |
+| `30_admin_denetim_kaydi_saglam.png` | Admin: denetim kaydı |
+| `31_admin_denetim_kaydi_bozuk.png` | Admin: değiştirilmiş kayıt tespiti |
+| `32_admin_model_metrikleri.png` | Admin: model ve tespit sonuçları |
+| `33_ip_engeli_429.png` | IP engeli (password spraying) |
 
 ### Tehdit → Önlem → Test tablosu
 

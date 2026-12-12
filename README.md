@@ -10,7 +10,7 @@ FaturaKalkan; elektrik, su, doğalgaz, internet, telefon ve kira faturalarınız
 
 Ayrıca sisteme karşı gerçek saldırı senaryoları çalıştıran bir **saldırı simülasyonu** vardır.
 
-![Panel](docs/ekran_goruntuleri/04_panel.png)
+![Panel](docs/ekran_goruntuleri/05_ana_panel.png)
 
 ## Hızlı başlangıç
 

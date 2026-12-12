@@ -13,7 +13,7 @@
 - **Faz 4:** Sentetik veri üreticisi (80 kullanıcı, 3 profil, 6 senaryo, zor negatifler), ortak özellik çıkarımı, kural motoru (R1–R7), LR/RF/IF eğitimi + 5-fold CV + GridSearch + validation üzerinde eşik seçimi, değerlendirme betiği ve tüm `reports/` çıktıları, uygulamaya entegrasyon (risk skoru, uyarı, gerekçe, en etkili özellikler), kalite eşiği testleri. Toplam 76 test.
 - **Faz 5:** Uyarı listesi/detayı (kurallar, model olasılığı, en etkili özellikler) ve "ben yaptım / bana ait değil" geri bildirimi, admin model sayfası (metrik tablosu, grafikler, canlı istatistik), demo verisi betiği (admin, demo, demo2). Toplam 82 test.
 - **Faz 6:** `scripts/saldiri_simulasyonu.py`: 9 güvenlik senaryosu + 6 dolandırıcılık senaryosu + 2 yanlış alarm ölçümü, CSRF açıkken gerçek HTTP istekleriyle. Sonuç: güvenlik 9/9, dolandırıcılık tespiti 281/300 (%93.7).
-- **Faz 7:** `baslat.bat` temiz bir klasörde (`.venv`, `instance/`, `models/` olmadan; yolunda boşluk ve `ü` bulunan klasörde) sıfırdan çalıştırıldı: paketler kuruldu, veri üretildi, model eğitildi (aynı metrikler: hibrit F1 0.8658, RF ROC-AUC 0.9919), demo veritabanı oluşturuldu, `/login` 200 döndü. Playwright ile 23 ekran görüntüsü (`docs/ekran_goruntuleri/`, `python -m scripts.ekran_goruntuleri`). `README.md`, `docs/mimari.md`, `docs/RAPOR_MATERYALLERI.md`, `docs/LEARNING.md` yazıldı. `run.py`'ye `--no-browser` / `FATURAKALKAN_NO_BROWSER` seçeneği eklendi.
+- **Faz 7:** `baslat.bat` temiz bir klasörde (`.venv`, `instance/`, `models/` olmadan; yolunda boşluk ve `ü` bulunan klasörde) sıfırdan çalıştırıldı: paketler kuruldu, veri üretildi, model eğitildi (aynı metrikler: hibrit F1 0.8658, RF ROC-AUC 0.9919), demo veritabanı oluşturuldu, `/login` 200 döndü. Playwright ile ekran görüntüleri (sonradan 33 görüntü, 1920x1080 tam sayfa) (`docs/ekran_goruntuleri/`, `python -m scripts.ekran_goruntuleri`). `README.md`, `docs/mimari.md`, `docs/RAPOR_MATERYALLERI.md`, `docs/LEARNING.md` yazıldı. `run.py`'ye `--no-browser` / `FATURAKALKAN_NO_BROWSER` seçeneği eklendi.
 
 ## Kararlar
 | # | Karar | Gerekçe |
@@ -50,6 +50,7 @@
 | K31 | Ekran görüntüleri geçici bir `instance` klasöründe, demo verisi + simüle saldırılarla (brute-force, spraying, elle bozulan denetim kaydı) oluşturulur. | Gerçek `instance/` verisini kirletmeden güvenlik ekranlarını dolu göstermek için. |
 | K32 | Rapor materyallerinde yalnızca var olduğundan emin olunan kaynaklar kullanıldı; sayfa/DOI'si kesin olmayan (PaySim) `[DOĞRULANMALI]` işaretli. Güncel istatistik uydurulmadı; öğrencilerin resmi kaynaklardan eklemesi önerildi. | Bölüm 13 kuralı. |
 | K33 | GitHub deposu **özel (private)** olarak oluşturuldu. | Spesifikasyon görünürlük belirtmiyordu; herkese açmak geri alınması zor bir işlem olduğu için karar geliştiriciye bırakıldı (GitHub ayarlarından tek tıkla açılabilir). |
+| K34 | Ekran görüntüleri 1920x1080 tam sayfa, açıklayıcı adlarla yeniden alındı; 2FA kurulum ekranındaki elle giriş anahtarı bulanıklaştırıldı. Saldırı simülasyonu CSRF kapalı ayrı bir uygulama nesnesiyle aynı geçici veritabanında yapılıyor. | Önceki sürümde simülasyon istekleri CSRF kontrolüne takıldığı için admin güvenlik izleme ekranı boş çıkıyordu. |
 | K4 | Kurulumun tamamlandığı `.venv/.kurulum_tamam` işaret dosyasıyla izlenir. | Paket yüklemesi yarıda kesilirse bir sonraki çalıştırmada tekrar denenir. |
 
 ## Engeller
