@@ -4,8 +4,8 @@
 - **GitHub'a push için oturum açma:** GitHub CLI (`gh`) kuruldu ancak hesap oturumu açılmadı. `amiralkavun` hesabıyla bir terminalde `gh auth login` komutunu çalıştırın (tarayıcıda onay gerekir). Ardından depo oluşturma ve push işlemi yapılabilir (bkz. "Sıradaki adım").
 
 ## Durum
-- **Şu anki adım:** Faz 6 — Saldırı Simülasyonu
-- **Sıradaki adım:** Faz 7 — Cila, Rapor Materyalleri ve Dokümantasyon
+- **Şu anki adım:** Faz 7 — Cila, Rapor Materyalleri ve Dokümantasyon
+- **Sıradaki adım:** Proje tamamlanacak
 
 ## Tamamlananlar
 - Ortam: Git 2.51, Python 3.14.3 (≥ 3.12 şartını sağlıyor), GitHub CLI (winget ile kuruldu).
@@ -15,6 +15,7 @@
 - **Faz 3:** Panel (aylık gelir/gider/net, 12 aylık grafik, kategori pastası, yaklaşan/gecikmiş faturalar, açık uyarılar), analiz sayfası, aylık CSV dışa aktarma (formül enjeksiyonu korumalı). Toplam 57 test.
 - **Faz 4:** Sentetik veri üreticisi (80 kullanıcı, 3 profil, 6 senaryo, zor negatifler), ortak özellik çıkarımı, kural motoru (R1–R7), LR/RF/IF eğitimi + 5-fold CV + GridSearch + validation üzerinde eşik seçimi, değerlendirme betiği ve tüm `reports/` çıktıları, uygulamaya entegrasyon (risk skoru, uyarı, gerekçe, en etkili özellikler), kalite eşiği testleri. Toplam 76 test.
 - **Faz 5:** Uyarı listesi/detayı (kurallar, model olasılığı, en etkili özellikler) ve "ben yaptım / bana ait değil" geri bildirimi, admin model sayfası (metrik tablosu, grafikler, canlı istatistik), demo verisi betiği (admin, demo, demo2). Toplam 82 test.
+- **Faz 6:** `scripts/saldiri_simulasyonu.py`: 9 güvenlik senaryosu + 6 dolandırıcılık senaryosu + 2 yanlış alarm ölçümü, CSRF açıkken gerçek HTTP istekleriyle. Sonuç: güvenlik 9/9, dolandırıcılık tespiti 281/300 (%93.7).
 
 ## Kararlar
 | # | Karar | Gerekçe |
@@ -44,6 +45,10 @@
 | K24 | Demo parolaları: `Kalkan!Yonetim2026`, `Fatura!Takip2026`, `Butce!Plan2026`. | İlk seçilen parolalar (`Demo!Fatura2026` vb.) kullanıcı adını içerdiği için uygulamanın kendi parola politikasına takılıyordu (test yakaladı). |
 | K25 | Demo kullanıcısının 30 günden eski uyarılarına gerçek etikete göre örnek geri bildirim (onaylandı / yanlış alarm) verilir, yenileri açık bırakılır. | Uyarı ekranı ve admin model sayfasındaki canlı istatistikler ilk açılışta boş görünmesin. |
 | K26 | "Bu işlemi ben yaptım" geri bildirimi ilgili kaydın kırmızı işaretini kaldırır; "bana ait değil" işareti korur. | Kullanıcının listede gereksiz kırmızı rozet görmemesi için; risk skoru ve uyarı kaydı silinmez. |
+| K27 | Simülasyon ayrı, geçici bir veritabanında ve **CSRF açıkken** çalışır; saldırgan token'ı sayfadan alır. Giriş zaman eşitleme (0,35 sn) açık bırakıldı. | Gerçek `instance/` verisini kirletmemek ve gerçekçi olmak için. |
+| K28 | SQL injection payload'ları her biri farklı IP'den gönderilir. | Aynı IP'den gönderilirse 5. denemede IP engeli (G3) devreye girer ve sorgu katmanı test edilemezdi; bu durum raporda yorum olarak belirtildi. |
+| K29 | Simülasyondaki "kullanıcı adı numaralandırma (zamanlama)" senaryosu spesifikasyondaki tabloya ek olarak eklendi. Dolandırıcılık senaryolarında "geçti" ölçütü ≥ %70 tespit, yanlış alarmda ≤ %2. | G2'deki "sabit süreli cevap" şartını ölçmek için. Spesifikasyon dolandırıcılık için sadece "oran raporlanır" diyordu; ölçüt tabloyu okunur kılmak için seçildi. |
+| K30 | Sahte faturalar simülasyonda tek tek eklenip değerlendirildikten sonra silinir. | Art arda eklenen şişirilmiş faturalar sağlayıcı medyanını yükseltip sonraki denemeleri etkilemesin (her deneme bağımsız). |
 | K4 | Kurulumun tamamlandığı `.venv/.kurulum_tamam` işaret dosyasıyla izlenir. | Paket yüklemesi yarıda kesilirse bir sonraki çalıştırmada tekrar denenir. |
 
 ## Engeller
