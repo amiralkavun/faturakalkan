@@ -376,60 +376,60 @@ Rapordaki **"7.2 Gerçek Saldırı Simülasyonları"** bölümünün kaynağıd�
 Her faz ayrı bir branch'te geliştirilir, testler geçince `main`'e `--no-ff` ile merge edilir.
 
 ### Ortam Hazırlığı
-- [ ] Araç kontrolü ve kurulumu (Bölüm 12)
+- [x] Araç kontrolü ve kurulumu (Bölüm 12)
 
 ### Faz 0 — Kurulum
-- [ ] Git reposu, `.gitignore` (`.venv`, `instance/`, `__pycache__`, `ml/data/`), MIT lisansı
-- [ ] Klasör yapısı, `create_app`, `config.py`, `run.py`
-- [ ] Bootstrap ve Chart.js `static/vendor/`'a indirildi, temel şablon (layout)
-- [ ] `baslat.bat` / `baslat.sh` ilk hali
-- [ ] pytest çalışıyor, `docs/PROGRESS.md` oluşturuldu
+- [x] Git reposu, `.gitignore` (`.venv`, `instance/`, `__pycache__`, `ml/data/`), MIT lisansı
+- [x] Klasör yapısı, `create_app`, `config.py`, `run.py`
+- [x] Bootstrap ve Chart.js `static/vendor/`'a indirildi, temel şablon (layout)
+- [x] `baslat.bat` / `baslat.sh` ilk hali
+- [x] pytest çalışıyor, `docs/PROGRESS.md` oluşturuldu
 
 ### Faz 1 — Kimlik ve Güvenlik Çekirdeği
-- [ ] User modeli, Argon2id, parola politikası
-- [ ] Kayıt, giriş, çıkış, oturum güvenliği (G5), CSRF (G6), güvenlik başlıkları ve CSP (G8, G12)
-- [ ] LoginAttempt, hesap kilitleme (G2), IP engelleme (G3), login_monitor
-- [ ] TOTP 2FA (G4)
-- [ ] Hash zincirli denetim kaydı (G13)
-- [ ] Rol yönetimi ve `admin_required` (G9, G14)
-- [ ] Güvenlik testleri
+- [x] User modeli, Argon2id, parola politikası
+- [x] Kayıt, giriş, çıkış, oturum güvenliği (G5), CSRF (G6), güvenlik başlıkları ve CSP (G8, G12)
+- [x] LoginAttempt, hesap kilitleme (G2), IP engelleme (G3), login_monitor
+- [x] TOTP 2FA (G4)
+- [x] Hash zincirli denetim kaydı (G13)
+- [x] Rol yönetimi ve `admin_required` (G9, G14)
+- [x] Güvenlik testleri
 
 ### Faz 2 — Faturalar ve İşlemler
-- [ ] Category, Invoice, Transaction modelleri ve sistem kategorileri
-- [ ] Fatura CRUD, ödendi işaretleme → gider işlemi, gecikmiş durum
-- [ ] Şifreli alanlar (G11), güvenli dosya yükleme ve indirme (G10)
-- [ ] İşlem CRUD, CSV içe aktarma (örnek şablon dosyası ile)
-- [ ] IDOR korumaları ve testleri (G9), XSS testleri
+- [x] Category, Invoice, Transaction modelleri ve sistem kategorileri
+- [x] Fatura CRUD, ödendi işaretleme → gider işlemi, gecikmiş durum
+- [x] Şifreli alanlar (G11), güvenli dosya yükleme ve indirme (G10)
+- [x] İşlem CRUD, CSV içe aktarma (örnek şablon dosyası ile)
+- [x] IDOR korumaları ve testleri (G9), XSS testleri
 
 ### Faz 3 — Panel ve Analiz
-- [ ] Dashboard, analiz sayfası, grafikler
-- [ ] Yaklaşan/gecikmiş faturalar
-- [ ] CSV dışa aktarma
+- [x] Dashboard, analiz sayfası, grafikler
+- [x] Yaklaşan/gecikmiş faturalar
+- [x] CSV dışa aktarma
 
 ### Faz 4 — Tespit Sistemi
-- [ ] Sentetik veri üreticisi (senaryolar, seed, tekrarlanabilirlik testi)
-- [ ] Özellik çıkarımı, kural motoru
-- [ ] Model eğitimi (LR, RF, IF), CV, GridSearch, eşik seçimi
-- [ ] Değerlendirme betiği ve tüm `reports/` çıktıları
-- [ ] Uygulamaya entegrasyon: risk skoru, uyarılar, gerekçeler
-- [ ] Kalite eşiği testleri
+- [x] Sentetik veri üreticisi (senaryolar, seed, tekrarlanabilirlik testi)
+- [x] Özellik çıkarımı, kural motoru
+- [x] Model eğitimi (LR, RF, IF), CV, GridSearch, eşik seçimi
+- [x] Değerlendirme betiği ve tüm `reports/` çıktıları
+- [x] Uygulamaya entegrasyon: risk skoru, uyarılar, gerekçeler
+- [x] Kalite eşiği testleri
 
 ### Faz 5 — Uyarılar ve Admin Paneli
-- [ ] Uyarı sayfası ve kullanıcı geri bildirimi
-- [ ] Admin: kullanıcılar, güvenlik izleme, denetim kaydı + bütünlük doğrulama, model sayfası
-- [ ] Demo verisi betiği
+- [x] Uyarı sayfası ve kullanıcı geri bildirimi
+- [x] Admin: kullanıcılar, güvenlik izleme, denetim kaydı + bütünlük doğrulama, model sayfası
+- [x] Demo verisi betiği
 
 ### Faz 6 — Saldırı Simülasyonu
-- [ ] `scripts/saldiri_simulasyonu.py`, tüm senaryolar
-- [ ] `reports/saldiri_simulasyonu.md`
+- [x] `scripts/saldiri_simulasyonu.py`, tüm senaryolar
+- [x] `reports/saldiri_simulasyonu.md`
 
 ### Faz 7 — Cila, Rapor Materyalleri ve Dokümantasyon
-- [ ] `baslat` betiklerinin temiz bir klasörde sıfırdan denenmesi
-- [ ] Playwright ile ekran görüntüleri → `docs/ekran_goruntuleri/`
-- [ ] `README.md` (Türkçe)
-- [ ] `docs/mimari.md` (Mermaid diyagramları)
-- [ ] `docs/RAPOR_MATERYALLERI.md` (Bölüm 13)
-- [ ] `docs/LEARNING.md` (Bölüm 14). Projenin son adımıdır.
+- [x] `baslat` betiklerinin temiz bir klasörde sıfırdan denenmesi
+- [x] Playwright ile ekran görüntüleri → `docs/ekran_goruntuleri/`
+- [x] `README.md` (Türkçe)
+- [x] `docs/mimari.md` (Mermaid diyagramları)
+- [x] `docs/RAPOR_MATERYALLERI.md` (Bölüm 13)
+- [x] `docs/LEARNING.md` (Bölüm 14). Projenin son adımıdır.
 
 ---
 
