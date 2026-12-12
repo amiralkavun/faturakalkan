@@ -1,0 +1,14 @@
+/* FaturaKalkan stilleri (satır içi stil yok: CSP style-src 'self') */
+.bg-fk { background: #12355b; }
+body { background: #f5f7fa; }
+.card { border: none; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.stat-value { font-size: 1.6rem; font-weight: 600; }
+.chart-box { position: relative; height: 300px; }
+.chart-box-sm { position: relative; height: 260px; }
+.auth-card { max-width: 440px; margin: 2rem auto; }
+.qr-img { width: 220px; height: 220px; }
+.reasons li { margin-bottom: .25rem; }
+.table-sm td, .table-sm th { vertical-align: middle; }
+.mono { font-family: ui-monospace, Consolas, monospace; font-size: .8rem; word-break: break-all; }
+.text-pre { white-space: pre-wrap; }
+.model-fig { max-width: 100%; height: auto; }
