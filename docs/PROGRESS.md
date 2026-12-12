@@ -4,8 +4,8 @@
 - **GitHub'a push için oturum açma:** GitHub CLI (`gh`) kuruldu ancak hesap oturumu açılmadı. `amiralkavun` hesabıyla bir terminalde `gh auth login` komutunu çalıştırın (tarayıcıda onay gerekir). Ardından depo oluşturma ve push işlemi yapılabilir (bkz. "Sıradaki adım").
 
 ## Durum
-- **Şu anki adım:** Faz 5 — Uyarılar ve Admin Paneli
-- **Sıradaki adım:** Faz 6 — Saldırı Simülasyonu
+- **Şu anki adım:** Faz 6 — Saldırı Simülasyonu
+- **Sıradaki adım:** Faz 7 — Cila, Rapor Materyalleri ve Dokümantasyon
 
 ## Tamamlananlar
 - Ortam: Git 2.51, Python 3.14.3 (≥ 3.12 şartını sağlıyor), GitHub CLI (winget ile kuruldu).
@@ -14,6 +14,7 @@
 - **Faz 2:** Category/Invoice/Transaction modelleri, fatura CRUD + ödendi → otomatik gider işlemi, gecikmiş durum, Fernet ile şifreli abone no (G11), uzantı + imza + boyut kontrollü şifreli ek yükleme (G10), işlem CRUD, CSV içe aktarma (örnek şablonla), IDOR/XSS/SQLi testleri. Toplam 52 test.
 - **Faz 3:** Panel (aylık gelir/gider/net, 12 aylık grafik, kategori pastası, yaklaşan/gecikmiş faturalar, açık uyarılar), analiz sayfası, aylık CSV dışa aktarma (formül enjeksiyonu korumalı). Toplam 57 test.
 - **Faz 4:** Sentetik veri üreticisi (80 kullanıcı, 3 profil, 6 senaryo, zor negatifler), ortak özellik çıkarımı, kural motoru (R1–R7), LR/RF/IF eğitimi + 5-fold CV + GridSearch + validation üzerinde eşik seçimi, değerlendirme betiği ve tüm `reports/` çıktıları, uygulamaya entegrasyon (risk skoru, uyarı, gerekçe, en etkili özellikler), kalite eşiği testleri. Toplam 76 test.
+- **Faz 5:** Uyarı listesi/detayı (kurallar, model olasılığı, en etkili özellikler) ve "ben yaptım / bana ait değil" geri bildirimi, admin model sayfası (metrik tablosu, grafikler, canlı istatistik), demo verisi betiği (admin, demo, demo2). Toplam 82 test.
 
 ## Kararlar
 | # | Karar | Gerekçe |
@@ -40,6 +41,9 @@
 | K21 | Veri üreticisine "zor negatifler" (AVM turu, uygulama içi küçük alımlar, seyahatte gece harcaması, yeni alıcıya meşru büyük havale, meşru çift alım) ve "sinsi" dolandırıcılık varyantları eklendi. | İlk sürümde test F1 ≈ 0,98 / ROC-AUC ≈ 1,000 çıkıyordu; bu, verinin gerçekçi olmayacak kadar kolay olduğunu gösteriyordu. Zorlaştırma sonrası sonuçlar daha anlamlı. |
 | K22 | Eşik, eğitim setindeki 5-fold **out-of-fold** olasılıklar (validation) üzerinde seçilir; test seti eşik seçiminde kullanılmaz. | Bölüm 6.4'teki "eşik test setinde değil validation üzerinde seçilir" şartı; ayrı bir validation bölmesine göre veriyi daha verimli kullanır. |
 | K23 | Uyarıdaki "en etkili özellikler" = RF özellik önemi × normal sınıfa göre |z-skoru|. | SHAP gibi ek paket gerektirmeyen, sunumda anlatılabilir bir açıklama yöntemi. |
+| K24 | Demo parolaları: `Kalkan!Yonetim2026`, `Fatura!Takip2026`, `Butce!Plan2026`. | İlk seçilen parolalar (`Demo!Fatura2026` vb.) kullanıcı adını içerdiği için uygulamanın kendi parola politikasına takılıyordu (test yakaladı). |
+| K25 | Demo kullanıcısının 30 günden eski uyarılarına gerçek etikete göre örnek geri bildirim (onaylandı / yanlış alarm) verilir, yenileri açık bırakılır. | Uyarı ekranı ve admin model sayfasındaki canlı istatistikler ilk açılışta boş görünmesin. |
+| K26 | "Bu işlemi ben yaptım" geri bildirimi ilgili kaydın kırmızı işaretini kaldırır; "bana ait değil" işareti korur. | Kullanıcının listede gereksiz kırmızı rozet görmemesi için; risk skoru ve uyarı kaydı silinmez. |
 | K4 | Kurulumun tamamlandığı `.venv/.kurulum_tamam` işaret dosyasıyla izlenir. | Paket yüklemesi yarıda kesilirse bir sonraki çalıştırmada tekrar denenir. |
 
 ## Engeller

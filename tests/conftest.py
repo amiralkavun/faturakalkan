@@ -7,13 +7,29 @@ from app.extensions import db
 from app.models import User
 from app.security.passwords import hash_password
 
-PASSWORDS = {"admin": "Kalkan!Admin2026", "demo": "Demo!Fatura2026", "demo2": "Demo2!Fatura2026"}
+PASSWORDS = {"admin": "Kalkan!Yonetim2026", "demo": "Fatura!Takip2026", "demo2": "Butce!Plan2026"}
 
 TEST_CONFIG = {"TESTING": True, "WTF_CSRF_ENABLED": False, "LOGIN_MIN_RESPONSE_SECONDS": 0}
 
 
+_created_apps = []
+
+
 def make_app(tmp_path, **overrides):
-    return create_app({**TEST_CONFIG, **overrides}, instance_dir=tmp_path / "instance")
+    app = create_app({**TEST_CONFIG, **overrides}, instance_dir=tmp_path / "instance")
+    _created_apps.append(app)
+    return app
+
+
+@pytest.fixture(autouse=True)
+def _dispose_engines():
+    """Her testten sonra SQLite bağlantı havuzlarını kapatır (ResourceWarning önlenir)."""
+    yield
+    while _created_apps:
+        app = _created_apps.pop()
+        with app.app_context():
+            db.session.remove()
+            db.engine.dispose()
 
 
 @pytest.fixture()
