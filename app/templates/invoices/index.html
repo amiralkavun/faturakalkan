@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from "_macros.html" import post_button %}
+{% block title %}Faturalar{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Faturalar</h1>
+  <a href="{{ url_for('invoices.create') }}" class="btn btn-primary">+ Fatura ekle</a>
+</div>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-3">
+    <select name="type" class="form-select form-select-sm">
+      <option value="">Tüm türler</option>
+      {% for k, v in INVOICE_TYPES.items() %}<option value="{{ k }}" {% if filters.type == k %}selected{% endif %}>{{ v }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-3"><input type="search" name="provider" value="{{ filters.provider }}" class="form-control form-control-sm" placeholder="Sağlayıcı ara"></div>
+  <div class="col-md-2"><input type="month" name="period" value="{{ filters.period }}" class="form-control form-control-sm"></div>
+  <div class="col-md-2">
+    <select name="status" class="form-select form-select-sm">
+      <option value="">Tüm durumlar</option>
+      {% for k, v in status_labels.items() %}<option value="{{ k }}" {% if filters.status == k %}selected{% endif %}>{{ v }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2 d-flex gap-1"><button class="btn btn-sm btn-primary">Filtrele</button><a href="{{ url_for('invoices.index') }}" class="btn btn-sm btn-outline-secondary">Temizle</a></div>
+</form>
+
+<div class="card mb-3"><div class="card-body table-responsive">
+<table class="table table-sm table-hover mb-0">
+  <thead><tr><th>Tür</th><th>Sağlayıcı</th><th>Dönem</th><th class="text-end">Tutar</th><th>Son ödeme</th><th>Durum</th><th>Risk</th><th></th></tr></thead>
+  <tbody>
+  {% for inv in invoices %}
+    <tr>
+      <td>{{ INVOICE_TYPES.get(inv.invoice_type) }}</td>
+      <td><a href="{{ url_for('invoices.detail', invoice_id=inv.id) }}">{{ inv.provider }}</a>{% if inv.attachment_path %} 📎{% endif %}</td>
+      <td>{{ inv.period }}</td>
+      <td class="text-end">{{ inv.amount|tl }}</td>
+      <td>{{ inv.due_date|d }}</td>
+      <td><span class="badge text-bg-{{ {'paid':'success','unpaid':'secondary','overdue':'danger'}[inv.status] }}">{{ status_labels[inv.status] }}</span></td>
+      <td>{% if inv.is_flagged %}<span class="badge text-bg-danger">Şüpheli {{ inv.risk_score|pct }}</span>{% endif %}</td>
+      <td class="text-nowrap text-end">
+        {% if inv.status != 'paid' %}{{ post_button(url_for('invoices.pay', invoice_id=inv.id), 'Ödendi', 'btn btn-sm btn-outline-success') }}{% endif %}
+        <a href="{{ url_for('invoices.edit', invoice_id=inv.id) }}" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="8" class="text-muted">Fatura bulunamadı.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div></div>
+
+<div class="card"><div class="card-body">
+  <h2 class="h5">Fatura türüne göre son 12 ay</h2>
+  <div class="chart-box"><canvas data-chart="line" data-source="chart-invoices"></canvas></div>
+</div></div>
+<script type="application/json" id="chart-invoices">{{ chart|tojson }}</script>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/chartjs/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}

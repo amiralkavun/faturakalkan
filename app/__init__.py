@@ -44,8 +44,8 @@ def create_app(overrides: dict | None = None, instance_dir: str | Path | None = 
     from .security.headers import register_security_hooks
     register_security_hooks(app)
 
-    from .blueprints import admin, auth, dashboard
-    for module in (auth, dashboard, admin):
+    from .blueprints import admin, auth, dashboard, invoices, transactions
+    for module in (auth, dashboard, invoices, transactions, admin):
         app.register_blueprint(module.bp)
 
     _register_template_helpers(app)
@@ -54,6 +54,7 @@ def create_app(overrides: dict | None = None, instance_dir: str | Path | None = 
     with app.app_context():
         from . import models  # noqa: F401  (tabloların ve user_loader'ın kaydı için)
         db.create_all()
+        models.seed_system_categories()
 
     return app
 

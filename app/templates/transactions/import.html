@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}CSV içe aktar{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">CSV ile işlem içe aktar</h1>
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card"><div class="card-body">
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {{ form.csrf_token }}
+        {{ field(form.file) }}
+        {{ form.submit(class="btn btn-primary") }}
+      </form>
+      {% if errors %}
+      <div class="alert alert-danger mt-3 mb-0">
+        <strong>Dosya içe aktarılmadı:</strong>
+        <ul class="mb-0">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+      </div>
+      {% endif %}
+    </div></div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card"><div class="card-body small">
+      <h2 class="h6">Biçim</h2>
+      <p>UTF-8 kodlamalı, virgül veya noktalı virgülle ayrılmış CSV. İlk satır başlık olmalı:</p>
+      <p class="mono">tarih,tur,kategori,tutar,aciklama,isyeri,kanal,sehir</p>
+      <ul>
+        <li><b>tarih:</b> 2026-03-15 14:30 veya 15.03.2026 14:30</li>
+        <li><b>tur:</b> gelir / gider</li>
+        <li><b>kategori:</b> Market, Restoran, Maaş… (bilinmeyenler "Diğer"e atanır)</li>
+        <li><b>tutar:</b> 1250.50 veya 1250,50 (pozitif)</li>
+        <li><b>kanal:</b> kart, havale, nakit, online</li>
+      </ul>
+      <p>En fazla 2 MB / 5000 satır. Hatalı bir satır varsa dosyanın hiçbir satırı eklenmez. İçe aktarılan her işlem tespit motorundan geçirilir.</p>
+      <a href="{{ url_for('static', filename='ornek/islem_sablonu.csv') }}" class="btn btn-sm btn-outline-secondary" download>Örnek şablonu indir</a>
+    </div></div>
+  </div>
+</div>
+{% endblock %}
