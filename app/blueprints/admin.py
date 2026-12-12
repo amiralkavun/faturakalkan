@@ -161,3 +161,45 @@ def audit_verify():
               details={"ok": result.ok, "checked": result.checked, "first_broken_id": result.first_broken_id})
     flash(result.message, "success" if result.ok else "error")
     return redirect(url_for("admin.audit", broken=result.first_broken_id or ""))
+
+
+# ---------------------------------------------------------------- Model
+
+def _load_metrics() -> dict | None:
+    path = REPORTS_DIR / "metrics.json"
+    if not path.exists():
+        return None
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+@bp.route("/model")
+@admin_required
+def model():
+    from ..detection.model import get_model_info
+    status_counts = dict(db.session.query(Alert.status, func.count(Alert.id))
+                         .filter(Alert.alert_type.in_(("suspicious_transaction", "abnormal_invoice",
+                                                       "duplicate_charge")))
+                         .group_by(Alert.status).all())
+    reviewed = status_counts.get("confirmed_fraud", 0) + status_counts.get("false_positive", 0)
+    live = {
+        "total": sum(status_counts.values()),
+        "open": status_counts.get("open", 0),
+        "confirmed": status_counts.get("confirmed_fraud", 0),
+        "false_positive": status_counts.get("false_positive", 0),
+        "precision": (status_counts.get("confirmed_fraud", 0) / reviewed) if reviewed else None,
+    }
+    figures = sorted(name for name in ALLOWED_FIGURES if (REPORTS_DIR / "figures" / name).exists())
+    return render_template("admin/model.html", info=get_model_info(), metrics=_load_metrics(),
+                           live=live, figures=figures)
+
+
+@bp.route("/model/figures/<name>")
+@admin_required
+def model_figure(name: str):
+    # Sadece izin verilen dosya adları: path traversal mümkün değil
+    if name not in ALLOWED_FIGURES:
+        abort(404)
+    path = REPORTS_DIR / "figures" / name
+    if not path.exists():
+        abort(404)
+    return send_file(path, mimetype="image/png")

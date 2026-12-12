@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Model{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Tespit modeli</h1>
+<div class="row g-3 mb-3">
+  <div class="col-lg-5"><div class="card h-100"><div class="card-body">
+    <h2 class="h5">Aktif model</h2>
+    {% if info %}
+    <dl class="row mb-0 small">
+      <dt class="col-6">Dosya</dt><dd class="col-6 mono">models/{{ info.path }}</dd>
+      <dt class="col-6">Sürüm / eğitim</dt><dd class="col-6">{{ info.version }} · {{ info.trained_at }}</dd>
+      <dt class="col-6">İşlem modeli</dt><dd class="col-6">Random Forest, {{ info.transactions.n_features }} özellik, eşik {{ info.transactions.threshold }}</dd>
+      <dt class="col-6">RF parametreleri</dt><dd class="col-6 mono">{{ info.transactions.best_params }}</dd>
+      <dt class="col-6">Fatura modeli</dt><dd class="col-6">Random Forest, {{ info.invoices.n_features }} özellik, eşik {{ info.invoices.threshold }}</dd>
+      <dt class="col-6">Karar</dt><dd class="col-6">Hibrit: herhangi bir kural <b>veya</b> RF olasılığı ≥ eşik</dd>
+    </dl>
+    {% else %}<p class="text-danger mb-0">Model bulunamadı. <code>python -m ml.train</code> çalıştırın. Sistem şu an yalnızca kurallarla çalışıyor.</p>{% endif %}
+  </div></div></div>
+  <div class="col-lg-7"><div class="card h-100"><div class="card-body">
+    <h2 class="h5">Gerçek zamanlı istatistik (uygulamadaki uyarılar)</h2>
+    <div class="row text-center">
+      <div class="col"><div class="text-muted small">Toplam uyarı</div><div class="stat-value">{{ live.total }}</div></div>
+      <div class="col"><div class="text-muted small">Açık</div><div class="stat-value">{{ live.open }}</div></div>
+      <div class="col"><div class="text-muted small">Onaylanmış dolandırıcılık</div><div class="stat-value text-danger">{{ live.confirmed }}</div></div>
+      <div class="col"><div class="text-muted small">Yanlış alarm</div><div class="stat-value text-success">{{ live.false_positive }}</div></div>
+    </div>
+    <p class="small text-muted mt-3 mb-0">Kullanıcı geri bildirimine göre precision:
+      <b>{{ live.precision|pct if live.precision is not none else 'henüz geri bildirim yok' }}</b>
+      (onaylanmış / (onaylanmış + yanlış alarm)).</p>
+  </div></div></div>
+</div>
+
+{% if metrics %}
+<div class="card mb-3"><div class="card-body table-responsive">
+  <h2 class="h5">Test seti metrikleri — işlemler <span class="small text-muted">({{ metrics.transactions.n_test }} kayıt, {{ metrics.transactions.n_test_fraud }} dolandırıcılık)</span></h2>
+  <table class="table table-sm mb-0">
+    <thead><tr><th>Yöntem</th><th class="text-end">Accuracy</th><th class="text-end">Precision</th><th class="text-end">Recall</th><th class="text-end">F1</th><th class="text-end">ROC-AUC</th><th class="text-end">PR-AUC</th></tr></thead>
+    <tbody>
+    {% set names = {'dummy': "Sahte model (hep 'normal')", 'logistic_regression': 'Logistic Regression', 'random_forest': 'Random Forest', 'isolation_forest': 'Isolation Forest', 'rules': 'Kural motoru', 'hybrid': 'Hibrit (kural VEYA RF)'} %}
+    {% for key, m in metrics.transactions.metrics.items() %}
+      <tr class="{{ 'table-primary fw-semibold' if key == 'hybrid' else '' }}"><td>{{ names.get(key, key) }}</td>
+        {% for k in ['accuracy', 'precision', 'recall', 'f1', 'roc_auc', 'pr_auc'] %}<td class="text-end">{{ '%.3f'|format(m[k]) }}</td>{% endfor %}</tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="small text-muted mt-2 mb-0">Kaynak: <code>reports/metrics.json</code> ({{ metrics.generated_at }}).</p>
+</div></div>
+{% endif %}
+
+<div class="row g-3">
+  {% for f in figures %}
+  <div class="col-lg-6"><div class="card"><div class="card-body text-center">
+    <img src="{{ url_for('admin.model_figure', name=f) }}" alt="{{ f }}" class="model-fig">
+  </div></div></div>
+  {% endfor %}
+</div>
+{% endblock %}

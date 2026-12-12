@@ -12,3 +12,4 @@ body { background: #f5f7fa; }
 .mono { font-family: ui-monospace, Consolas, monospace; font-size: .8rem; word-break: break-all; }
 .text-pre { white-space: pre-wrap; }
 .model-fig { max-width: 100%; height: auto; }
+.w-0 { width: 0%; }

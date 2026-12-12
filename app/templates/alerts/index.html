@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "_macros.html" import severity_badge %}
+{% block title %}Uyarılar{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Güvenlik ve dolandırıcılık uyarıları</h1>
+<ul class="nav nav-pills mb-3">
+  {% for key, label in status_labels.items() %}
+  <li class="nav-item"><a class="nav-link {{ 'active' if status == key else '' }}" href="{{ url_for('alerts.index', status=key) }}">{{ label }} <span class="badge text-bg-light">{{ counts[key] }}</span></a></li>
+  {% endfor %}
+  <li class="nav-item"><a class="nav-link {{ 'active' if status == 'all' else '' }}" href="{{ url_for('alerts.index', status='all') }}">Tümü</a></li>
+</ul>
+<div class="card"><div class="card-body table-responsive">
+<table class="table table-sm table-hover mb-0">
+  <thead><tr><th>Tarih</th><th>Ciddiyet</th><th>Tür</th><th>Başlık</th><th>Neden (özet)</th><th>Durum</th></tr></thead>
+  <tbody>
+  {% for a in alerts %}
+    {% set r = a.reasons_data %}
+    <tr>
+      <td class="text-nowrap">{{ a.created_at|dt }}</td>
+      <td>{{ severity_badge(a.severity) }}</td>
+      <td class="small">{{ type_labels.get(a.alert_type, a.alert_type) }}</td>
+      <td><a href="{{ url_for('alerts.detail', alert_id=a.id) }}">{{ a.title }}</a></td>
+      <td class="small text-muted">{% if r.get('rules') %}{{ r['rules'][0] }}{% elif r.get('model_probability') is not none %}Model olasılığı {{ r['model_probability']|pct }}{% endif %}</td>
+      <td class="small">{{ status_labels.get(a.status) }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="text-muted">Bu durumda uyarı yok.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div></div>
+{% endblock %}

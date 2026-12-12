@@ -44,8 +44,8 @@ def create_app(overrides: dict | None = None, instance_dir: str | Path | None = 
     from .security.headers import register_security_hooks
     register_security_hooks(app)
 
-    from .blueprints import admin, auth, dashboard, invoices, reports, transactions
-    for module in (auth, dashboard, invoices, transactions, reports, admin):
+    from .blueprints import admin, alerts, auth, dashboard, invoices, reports, transactions
+    for module in (auth, dashboard, invoices, transactions, reports, alerts, admin):
         app.register_blueprint(module.bp)
 
     _register_template_helpers(app)

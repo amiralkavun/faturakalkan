@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% from "_macros.html" import severity_badge %}
+{% block title %}Uyarı{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">{{ severity_badge(alert.severity) }} {{ alert.title }}</h1>
+  <a href="{{ url_for('alerts.index') }}" class="btn btn-outline-secondary btn-sm">← Uyarılar</a>
+</div>
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card mb-3"><div class="card-body">
+      <h2 class="h5">Neden şüpheli bulundu?</h2>
+      {% if reasons.get('rules') %}
+      <p class="mb-1 fw-semibold">Tetiklenen kurallar</p>
+      <ul class="reasons">{% for r in reasons['rules'] %}<li>{{ r }}{% if reasons.get('rule_codes') %} <span class="badge text-bg-light">{{ reasons['rule_codes'][loop.index0] }}</span>{% endif %}</li>{% endfor %}</ul>
+      {% endif %}
+      {% if reasons.get('model_probability') is not none %}
+      <p class="mb-1 fw-semibold">Makine öğrenmesi modeli (Random Forest)</p>
+      <p>Dolandırıcılık olasılığı: <b>{{ reasons['model_probability']|pct }}</b> <span class="text-muted small">(karar eşiği {{ reasons['threshold']|pct }})</span></p>
+      <div class="progress mb-3" role="progressbar" aria-label="Model olasılığı" aria-valuenow="{{ (reasons['model_probability'] * 100)|round|int }}" aria-valuemin="0" aria-valuemax="100">
+        <div class="progress-bar bg-danger w-{{ [((reasons['model_probability'] * 4)|round|int) * 25, 100]|min }}"></div>
+      </div>
+      {% endif %}
+      {% if reasons.get('top_features') %}
+      <p class="mb-1 fw-semibold">En etkili özellikler</p>
+      <table class="table table-sm"><tbody>
+        {% for f in reasons['top_features'] %}<tr><td>{{ f.label }}</td><td class="text-end">{{ f.value }}</td></tr>{% endfor %}
+      </tbody></table>
+      {% endif %}
+      {% if reasons.get('ip') %}<p class="small text-muted mb-0">IP: {{ reasons['ip'] }}</p>{% endif %}
+    </div></div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card mb-3"><div class="card-body">
+      <h2 class="h5">İlgili kayıt</h2>
+      {% if transaction %}
+      <dl class="row mb-0 small">
+        <dt class="col-5">Tarih</dt><dd class="col-7">{{ transaction.occurred_at|dt }}</dd>
+        <dt class="col-5">İşyeri / alıcı</dt><dd class="col-7">{{ transaction.merchant or '-' }}</dd>
+        <dt class="col-5">Tutar</dt><dd class="col-7 fw-semibold">{{ transaction.amount|tl }}</dd>
+        <dt class="col-5">Kanal / şehir</dt><dd class="col-7">{{ CHANNELS.get(transaction.channel) }} / {{ transaction.city or '-' }}</dd>
+        <dt class="col-5">Risk skoru</dt><dd class="col-7">{{ transaction.risk_score|pct }}</dd>
+      </dl>
+      {% elif invoice %}
+      <dl class="row mb-0 small">
+        <dt class="col-5">Fatura</dt><dd class="col-7"><a href="{{ url_for('invoices.detail', invoice_id=invoice.id) }}">{{ INVOICE_TYPES[invoice.invoice_type] }} · {{ invoice.period }}</a></dd>
+        <dt class="col-5">Sağlayıcı</dt><dd class="col-7">{{ invoice.provider }}</dd>
+        <dt class="col-5">Tutar</dt><dd class="col-7 fw-semibold">{{ invoice.amount|tl }}</dd>
+        <dt class="col-5">Risk skoru</dt><dd class="col-7">{{ invoice.risk_score|pct }}</dd>
+      </dl>
+      {% else %}<p class="text-muted small mb-0">Hesap güvenliği uyarısı · {{ type_labels.get(alert.alert_type) }} · {{ alert.created_at|dt }}</p>{% endif %}
+    </div></div>
+    <div class="card"><div class="card-body">
+      <h2 class="h5">Geri bildirim</h2>
+      <p class="small">Durum: <b>{{ status_labels.get(alert.status) }}</b></p>
+      {% set mine = 'Bu girişi ben yaptım' if alert.alert_type in ('new_login_location', 'brute_force') else 'Bu işlemi ben yaptım' %}
+      {% set not_mine = 'Bu giriş bana ait değil' if alert.alert_type in ('new_login_location', 'brute_force') else 'Bu işlem bana ait değil' %}
+      <form method="post" action="{{ url_for('alerts.feedback', alert_id=alert.id) }}" class="d-flex flex-wrap gap-2">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" name="value" value="false_positive" class="btn btn-outline-success">✔ {{ mine }}</button>
+        <button type="submit" name="value" value="confirmed_fraud" class="btn btn-outline-danger">✖ {{ not_mine }}</button>
+      </form>
+      <p class="small text-muted mt-2 mb-0">Etiketleriniz modelin sonraki eğitimlerinde kullanılabilir.</p>
+    </div></div>
+  </div>
+</div>
+{% endblock %}
