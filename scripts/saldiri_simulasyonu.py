@@ -497,7 +497,7 @@ def write_report(results: list[Result], duration: float) -> None:
               "- SQL injection denemelerinde her payload farklı IP'den gönderildi; aksi halde IP engeli (G3) "
               "saldırganı 5. denemede durdururdu ve sorgu katmanı hiç test edilmemiş olurdu.",
               "- Dolandırıcılık oranları, senaryo üreticisi eğitim verisiyle aynı olduğu için iyimser bir tahmindir; "
-              "gerçek saldırganlar farklı davranabilir (bkz. RAPOR_MATERYALLERI.md, sınırlılıklar)."]
+              "gerçek saldırganlar farklı davranabilir (bkz. README.md, Sınırlılıklar)."]
     (REPORTS_DIR / "saldiri_simulasyonu.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 

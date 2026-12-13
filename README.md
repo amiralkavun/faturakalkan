@@ -62,7 +62,7 @@ Tek gereksinim **Python 3.12 veya üstü**dür (Windows'ta kurulumda "Add python
 | G13 | Kayıt manipülasyonu | SHA-256 hash zincirli denetim kaydı |
 | G14 | Yetki yükseltme | Rol değişikliği sadece admin tarafından, denetim kaydıyla |
 
-Ayrıntılar: [docs/mimari.md](docs/mimari.md) ve [docs/LEARNING.md](docs/LEARNING.md).
+Ayrıntılar: [docs/mimari.md](docs/mimari.md).
 
 ## Sonuçlar
 
@@ -110,7 +110,7 @@ scripts/             demo verisi, saldırı simülasyonu, ekran görüntüleri
 models/              eğitilmiş model (repoda)
 reports/             metrikler, grafikler, simülasyon sonuçları (repoda)
 tests/               pytest testleri
-docs/                mimari, öğrenme dokümanı, rapor materyalleri, ekran görüntüleri
+docs/                mimari, ekran görüntüleri
 instance/            veritabanı, anahtarlar, şifreli ekler (repoda DEĞİL)
 ```
 
@@ -123,9 +123,6 @@ instance/            veritabanı, anahtarlar, şifreli ekler (repoda DEĞİL)
 ## Dokümanlar
 
 - [docs/mimari.md](docs/mimari.md) — mimari ve veri akışı diyagramları
-- [docs/LEARNING.md](docs/LEARNING.md) — projeyi öğrenme ve sunum rehberi
-- [docs/RAPOR_MATERYALLERI.md](docs/RAPOR_MATERYALLERI.md) — ders raporu için ham madde
 - [docs/ekran_goruntuleri/](docs/ekran_goruntuleri/README.md) — ekran görüntüleri
-- [docs/PROGRESS.md](docs/PROGRESS.md) — geliştirme kaydı ve kararlar
 
 Lisans: [MIT](LICENSE)

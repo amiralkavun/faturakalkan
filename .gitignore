@@ -6,3 +6,9 @@ ml/data/
 .pytest_cache/
 .env
 *.egg-info/
+
+# Yerel çalışma dosyaları (repoda değil)
+PROJECT.md
+docs/LEARNING.md
+docs/PROGRESS.md
+docs/RAPOR_MATERYALLERI.md

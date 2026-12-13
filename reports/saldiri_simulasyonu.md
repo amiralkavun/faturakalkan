@@ -46,4 +46,4 @@ Uygulama, Flask test client ile gerçek HTTP istekleriyle hedef alındı. **CSRF
 
 - Giriş saldırılarında hesap kilidi (G2) hesap bazında, IP engeli (G3) IP bazında çalışır. Dağıtık brute-force'ta IP engeli devreye girmez (her IP tek deneme yapar) ama hesap kilidi saldırıyı durdurur; iki kontrol birbirini tamamlar.
 - SQL injection denemelerinde her payload farklı IP'den gönderildi; aksi halde IP engeli (G3) saldırganı 5. denemede durdururdu ve sorgu katmanı hiç test edilmemiş olurdu.
-- Dolandırıcılık oranları, senaryo üreticisi eğitim verisiyle aynı olduğu için iyimser bir tahmindir; gerçek saldırganlar farklı davranabilir (bkz. RAPOR_MATERYALLERI.md, sınırlılıklar).
+- Dolandırıcılık oranları, senaryo üreticisi eğitim verisiyle aynı olduğu için iyimser bir tahmindir; gerçek saldırganlar farklı davranabilir (bkz. README.md, Sınırlılıklar).
